@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useApp } from "@/contexts/AppContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,11 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ShoppingCart, Trash2 } from "lucide-react";
-import { Depot, PurchaseItem, Product } from "@/types";
-import { isReactiveType } from "@/lib/utils";
+import { Depot, PurchaseItem } from "@/types";
 import { toast } from "sonner";
+import { isReactiveType } from "@/lib/utils";
 
-const depotOrder: Depot[] = ["A", "B", "C"];
+const depots: Depot[] = ["A", "B", "C"];
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat("fr-MA", {
@@ -28,42 +28,12 @@ const calculateTotals = (items: PurchaseItem[]) => {
   return { totalHT, tva, totalTTC };
 };
 
-const buildUpdatedProducts = (products: Product[], items: PurchaseItem[]) => {
-  if (items.length === 0) {
-    return products;
-  }
-  const delta = new Map<string, { A: number; B: number; C: number }>();
-  items.forEach((item) => {
-    if (!item.productId || isReactiveType(item.productType)) {
-      return;
-    }
-    const perDepot = item.quantityPerDepot ?? {};
-    const current = delta.get(item.productId) ?? { A: 0, B: 0, C: 0 };
-    current.A += perDepot.A ?? 0;
-    current.B += perDepot.B ?? 0;
-    current.C += perDepot.C ?? 0;
-    delta.set(item.productId, current);
-  });
-
-  return products.map((product) => {
-    const change = delta.get(product.id);
-    if (!change) {
-      return product;
-    }
-    return {
-      ...product,
-      stockA: product.stockA + change.A,
-      stockB: product.stockB + change.B,
-      stockC: product.stockC + change.C,
-    };
-  });
-};
-
 const Purchases = () => {
-  const { products, suppliers, purchaseCounter, createPurchase } = useApp();
+  const { suppliers, purchaseCounter, createPurchase } = useApp();
 
   const [productCode, setProductCode] = useState("");
   const [productName, setProductName] = useState("");
+  const [productType, setProductType] = useState("");
   const [unitPrice, setUnitPrice] = useState("");
   const [notes, setNotes] = useState("");
   const [quantities, setQuantities] = useState<Record<Depot, string>>({ A: "", B: "", C: "" });
@@ -71,114 +41,81 @@ const Purchases = () => {
   const [selectedSupplierId, setSelectedSupplierId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const matchedProduct = useMemo(() => {
-    const trimmed = productCode.trim().toLowerCase();
-    if (!trimmed) {
-      return undefined;
-    }
-    return products.find((product) => product.code.toLowerCase() === trimmed);
-  }, [productCode, products]);
-
-  const isReactiveProduct = matchedProduct ? isReactiveType(matchedProduct.type) : false;
-
-  useEffect(() => {
-    if (matchedProduct) {
-      setProductName(matchedProduct.designation);
-      if (!unitPrice) {
-        setUnitPrice(String(matchedProduct.price));
-      }
-    }
-  }, [matchedProduct, unitPrice]);
-
   const generatePurchaseCode = () => {
     const year = new Date().getFullYear();
     return `ACH-${year}-${String(purchaseCounter + 1).padStart(4, "0")}`;
   };
 
   const handleAddItem = () => {
-    if (!matchedProduct) {
-      toast.error("Aucun produit ne correspond au code saisi.");
-      return;
-    }
-    if (items.some((item) => item.productId === matchedProduct.id)) {
-      toast.error("Ce produit est déjà dans le panier.");
+    const trimmedCode = productCode.trim();
+    const trimmedName = productName.trim();
+    const trimmedType = productType.trim();
+
+    if (!trimmedCode || !trimmedName || !trimmedType) {
+      toast.error("Code, désignation et type de produit sont obligatoires.");
       return;
     }
 
-    const priceValue = unitPrice.trim().length > 0 ? Number(unitPrice) : matchedProduct.price;
-    if (Number.isNaN(priceValue) || priceValue <= 0) {
+    const parsedPrice = Number(unitPrice.trim());
+    if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
       toast.error("Le prix doit être supérieur à 0.");
       return;
     }
 
-    if (isReactiveProduct) {
-      const reactiveItem: PurchaseItem = {
-        id: crypto.randomUUID(),
-        productId: matchedProduct.id,
-        productCode: matchedProduct.code,
-        designation: matchedProduct.designation,
-        productType: matchedProduct.type,
-        quantity: 1,
-        unitPrice: priceValue,
-        total: priceValue,
-        reactiveStartDate: matchedProduct.reactiveStartDate ?? null,
-        reactiveEndDate: matchedProduct.reactiveEndDate ?? null,
-      };
-      setItems((prev) => [...prev, reactiveItem]);
-      toast.success("Produit ajouté au panier.");
-      setProductCode("");
-      setProductName("");
-      setUnitPrice("");
-      return;
-    }
+    const isReactive = isReactiveType(trimmedType);
 
-    const perDepot: Partial<Record<Depot, number>> = {};
-    let totalQuantity = 0;
-    depotOrder.forEach((depot) => {
-      const raw = quantities[depot];
-      const parsed = raw ? parseInt(raw, 10) : 0;
-      if (!Number.isNaN(parsed) && parsed > 0) {
-        perDepot[depot] = parsed;
-        totalQuantity += parsed;
+    let quantity = 0;
+    let quantityPerDepot: Partial<Record<Depot, number>> | undefined;
+
+    if (isReactive) {
+      quantity = 1;
+    } else {
+      const perDepot: Partial<Record<Depot, number>> = {};
+      depots.forEach((depot) => {
+        const raw = quantities[depot];
+        const parsed = raw ? parseInt(raw, 10) : 0;
+        if (!Number.isNaN(parsed) && parsed > 0) {
+          perDepot[depot] = parsed;
+          quantity += parsed;
+        }
+      });
+
+      if (quantity <= 0) {
+        toast.error("Indiquez une quantité pour au moins un dépôt.");
+        return;
       }
-    });
-
-    if (totalQuantity <= 0) {
-      toast.error("Indiquez au moins une quantité pour un dépôt.");
-      return;
+      quantityPerDepot = perDepot;
     }
 
     const newItem: PurchaseItem = {
       id: crypto.randomUUID(),
-      productId: matchedProduct.id,
-      productCode: matchedProduct.code,
-      designation: matchedProduct.designation,
-      productType: matchedProduct.type,
-      quantity: totalQuantity,
-      unitPrice: priceValue,
-      total: priceValue * totalQuantity,
-      quantityPerDepot: perDepot,
+      productId: "",
+      productCode: trimmedCode,
+      designation: trimmedName,
+      productType: trimmedType,
+      quantity,
+      unitPrice: parsedPrice,
+      total: parsedPrice * quantity,
+      quantityPerDepot,
       reactiveStartDate: null,
       reactiveEndDate: null,
     };
 
     setItems((prev) => [...prev, newItem]);
-    toast.success("Produit ajouté au panier.");
     setProductCode("");
     setProductName("");
+    setProductType("");
     setUnitPrice("");
     setQuantities({ A: "", B: "", C: "" });
+    toast.success("Produit ajouté au panier.");
   };
 
-  const getItemKey = (item: PurchaseItem) => item.id ?? `${item.productId}-${item.productCode}-${item.total}`;
-
-  const handleRemoveItem = (target: PurchaseItem) => {
-    const targetKey = getItemKey(target);
-    setItems((prev) => prev.filter((item) => getItemKey(item) !== targetKey));
+  const handleRemoveItem = (itemId: string | undefined) => {
+    setItems((prev) => prev.filter((item) => item.id !== itemId));
   };
 
   const handleSubmit = async () => {
-    const supplier = suppliers.find((s) => s.id === selectedSupplierId);
+    const supplier = suppliers.find((sup) => sup.id === selectedSupplierId);
     if (!supplier) {
       toast.error("Veuillez sélectionner un fournisseur.");
       return;
@@ -190,7 +127,6 @@ const Purchases = () => {
 
     setIsSubmitting(true);
     const { totalHT, tva, totalTTC } = calculateTotals(items);
-    const updatedProducts = buildUpdatedProducts(products, items);
 
     try {
       await createPurchase({
@@ -205,15 +141,18 @@ const Purchases = () => {
           tva,
           totalTTC,
         },
-        updatedProducts,
+        updatedProducts: [],
       });
+
       setItems([]);
-      setSelectedSupplierId("");
       setProductCode("");
+      setProductName("");
+      setProductType("");
       setUnitPrice("");
       setQuantities({ A: "", B: "", C: "" });
       setNotes("");
-      toast.success("Achat enregistré");
+      setSelectedSupplierId("");
+      toast.success("Achat enregistré.");
     } catch (error) {
       console.error("Erreur lors de l'enregistrement de l'achat:", error);
       toast.error("Impossible d'enregistrer l'achat.");
@@ -222,42 +161,14 @@ const Purchases = () => {
     }
   };
 
-  const renderProductInfo = () => {
-    if (!matchedProduct) {
-      if (productName.trim().length === 0) {
-        return null;
-      }
-      return (
-        <div className="text-sm text-muted-foreground">
-          <div>
-            <strong>Désignation :</strong> {productName}
-          </div>
-          <div>
-            <strong>Type :</strong> -
-          </div>
-        </div>
-      );
-    }
-    return (
-      <div className="text-sm text-muted-foreground">
-        <div>
-          <strong>Désignation :</strong> {matchedProduct.designation}
-        </div>
-        <div>
-          <strong>Type :</strong> {matchedProduct.type}
-        </div>
-      </div>
-    );
-  };
-
-  const totalValues = calculateTotals(items);
+  const totals = calculateTotals(items);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Enregistrer un achat</h1>
-          <p className="text-muted-foreground">Ajoutez les produits reçus et sélectionnez un fournisseur.</p>
+          <p className="text-muted-foreground">Ajoutez les produits reçus puis sélectionnez un fournisseur.</p>
         </div>
       </div>
 
@@ -266,7 +177,7 @@ const Purchases = () => {
           <Card>
             <CardHeader>
               <CardTitle>Ajouter un produit</CardTitle>
-              <CardDescription>Saisissez les informations des articles reçus.</CardDescription>
+              <CardDescription>Saisissez les détails de l'article reçu.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
@@ -286,9 +197,17 @@ const Purchases = () => {
                     value={productName}
                     onChange={(event) => setProductName(event.target.value)}
                     placeholder="Désignation du produit"
-                    disabled={Boolean(matchedProduct)}
                   />
                 </div>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="product-type">Type de produit *</Label>
+                <Input
+                  id="product-type"
+                  value={productType}
+                  onChange={(event) => setProductType(event.target.value)}
+                  placeholder="physique, reactif..."
+                />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="unit-price">Prix d'achat (DH) *</Label>
@@ -299,19 +218,13 @@ const Purchases = () => {
                   min="0"
                   value={unitPrice}
                   onChange={(event) => setUnitPrice(event.target.value)}
-                  placeholder={matchedProduct ? matchedProduct.price.toString() : "0.00"}
+                  placeholder="0.00"
                 />
               </div>
 
-              {renderProductInfo()}
-
-              {isReactiveProduct ? (
-                <p className="text-sm text-muted-foreground">
-                  Produit réactif - quantité fixée à 1 et dates déjà définies.
-                </p>
-              ) : (
+              {!isReactiveType(productType.trim()) ? (
                 <div className="grid gap-4 md:grid-cols-3">
-                  {depotOrder.map((depot) => (
+                  {depots.map((depot) => (
                     <div className="grid gap-2" key={depot}>
                       <Label htmlFor={`qty-${depot}`}>Quantité dépôt {depot}</Label>
                       <Input
@@ -329,6 +242,10 @@ const Purchases = () => {
                     </div>
                   ))}
                 </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Produit réactif : la quantité est fixée à 1 et la répartition par dépôt n'est pas nécessaire.
+                </p>
               )}
 
               <div className="flex justify-end">
@@ -342,7 +259,7 @@ const Purchases = () => {
           <Card>
             <CardHeader>
               <CardTitle>Panier</CardTitle>
-              <CardDescription>Liste des produits à enregistrer.</CardDescription>
+              <CardDescription>Produits à enregistrer.</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="rounded-md border">
@@ -365,16 +282,17 @@ const Purchases = () => {
                       </TableRow>
                     ) : (
                       items.map((item) => (
-                        <TableRow key={getItemKey(item)}>
+                        <TableRow key={item.id}>
                           <TableCell>
                             <div className="font-semibold">{item.designation}</div>
                             <div className="text-sm text-muted-foreground">{item.productCode}</div>
+                            <div className="text-xs text-muted-foreground">Type : {item.productType}</div>
                           </TableCell>
                           <TableCell>{item.quantity}</TableCell>
                           <TableCell>{formatCurrency(item.unitPrice)}</TableCell>
                           <TableCell>{formatCurrency(item.total)}</TableCell>
                           <TableCell className="text-right">
-                            <Button variant="ghost" size="sm" onClick={() => handleRemoveItem(item)}>
+                            <Button variant="ghost" size="sm" onClick={() => handleRemoveItem(item.id)}>
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </TableCell>
@@ -430,15 +348,15 @@ const Purchases = () => {
               <div className="space-y-1 text-sm">
                 <div className="flex justify-between">
                   <span>Total HT</span>
-                  <span className="font-semibold">{formatCurrency(totalValues.totalHT)}</span>
+                  <span className="font-semibold">{formatCurrency(totals.totalHT)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>TVA (20%)</span>
-                  <span className="font-semibold">{formatCurrency(totalValues.tva)}</span>
+                  <span className="font-semibold">{formatCurrency(totals.tva)}</span>
                 </div>
                 <div className="flex justify-between text-base font-bold">
                   <span>Total TTC</span>
-                  <span>{formatCurrency(totalValues.totalTTC)}</span>
+                  <span>{formatCurrency(totals.totalTTC)}</span>
                 </div>
               </div>
               <Button className="w-full" onClick={handleSubmit} disabled={isSubmitting}>

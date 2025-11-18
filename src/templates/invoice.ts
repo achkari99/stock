@@ -33,6 +33,8 @@ const formatCurrency = (value: number) => `${formatNumber(value)} Dirhams`;
 
 const formatQuantity = (value: number) => (Number.isInteger(value) ? `${value}` : formatNumber(value));
 
+const ITEMS_PER_PAGE = 13;
+
 const resolveAssetUrl = (assetPath: string) => {
   if (/^(data:|https?:|file:)/i.test(assetPath)) {
     return assetPath;
@@ -82,29 +84,8 @@ export const formatInvoiceNumberDisplay = (invoiceNumber: string) => {
   return invoiceNumber;
 };
 
-const buildItemsTable = (sale: Sale) => {
-  if (sale.items.length === 0) {
-    return `
-      <table class="items-table">
-        <thead>
-          <tr>
-            <th>Code produit</th>
-            <th>Désignation</th>
-            <th>Quantite</th>
-            <th>P.U HT</th>
-            <th>Total HT</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colspan="5" class="cell-empty">Aucun article ajoute a cette facture.</td>
-          </tr>
-        </tbody>
-      </table>
-    `.trim();
-  }
-
-  const rows = sale.items
+const buildItemRows = (items: SaleItem[]) =>
+  items
     .map((item) => {
       const descriptionParts: string[] = [`<div class="item-name">${escapeHtml(item.designation)}</div>`];
       descriptionParts.push(`<div class="item-meta">${escapeHtml(displayTypeLabel(item.productType))}</div>`);
@@ -130,23 +111,61 @@ const buildItemsTable = (sale: Sale) => {
     })
     .join("");
 
-  return `
-    <table class="items-table">
-      <thead>
-        <tr>
-          <th>Code produit</th>
-          <th>Désignation</th>
-          <th>Quantite</th>
-          <th>P.U HT</th>
-          <th>Total HT</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows}
-      </tbody>
-    </table>
-  `.trim();
+const buildItemsTable = (sale: Sale) => {
+  const tableHead = `
+    <thead>
+      <tr>
+        <th>Code produit</th>
+        <th>D&eacute;signation</th>
+        <th>Quantite</th>
+        <th>P.U HT</th>
+        <th>Total HT</th>
+      </tr>
+    </thead>
+  `;
+
+  if (sale.items.length === 0) {
+    return `
+      <div class="items-page">
+        <table class="items-table">
+          ${tableHead}
+          <tbody>
+            <tr>
+              <td colspan="5" class="cell-empty">Aucun article ajoute a cette facture.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `.trim();
+  }
+
+  const chunks: SaleItem[][] = [];
+  for (let startIdx = 0; startIdx < sale.items.length; startIdx += ITEMS_PER_PAGE) {
+    chunks.push(sale.items.slice(startIdx, startIdx + ITEMS_PER_PAGE));
+  }
+
+  return chunks
+    .map((chunk, index) => {
+      const needsPageBreak = index > 0;
+      const spacer = needsPageBreak ? '<div class="page-spacer" aria-hidden="true"></div>' : "";
+      const pageClass = needsPageBreak ? "items-page page-break" : "items-page";
+
+      return `
+        <div class="${pageClass}">
+          ${spacer}
+          <table class="items-table">
+            ${tableHead}
+            <tbody>
+              ${buildItemRows(chunk)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    })
+    .join("")
+    .trim();
 };
+
 
 const UNITS = [
   "zero",

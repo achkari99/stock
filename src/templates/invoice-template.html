@@ -68,10 +68,21 @@ body {
 .client-info .row { margin-bottom: 6px; }
 .info-column .row:last-child,
 .client-info .row:last-child { margin-bottom: 0; }
+.items-page {
+  margin-top: 12px;
+}
+.items-page:first-child {
+  margin-top: 0;
+}
+.items-page.page-break {
+  page-break-before: always;
+}
+.page-spacer {
+  height: 150px;
+}
 .items-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 12px;
   font-size: 11px;
 }
 .items-table th,
@@ -187,6 +198,7 @@ body {
     padding: 0;
   }
   .section { margin-top: 16px; }
+  .items-page.page-break { page-break-before: always; }
 }
 </style>
 </head>

@@ -1,0 +1,1076 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/pages/History.tsx");import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
+
+let prevRefreshReg;
+let prevRefreshSig;
+
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react-swc can't detect preamble. Something is wrong."
+    );
+  }
+
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+
+import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=900fc094"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=900fc094"; const useMemo = __vite__cjsImport3_react["useMemo"]; const useState = __vite__cjsImport3_react["useState"];
+import { useApp } from "/src/contexts/AppContext.tsx?t=1763485429066";
+import { Button } from "/src/components/ui/button.tsx";
+import { Input } from "/src/components/ui/input.tsx";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "/src/components/ui/card.tsx";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "/src/components/ui/table.tsx";
+import { Badge } from "/src/components/ui/badge.tsx";
+import { Search, Printer, FileText, Trash2 } from "/node_modules/.vite/deps/lucide-react.js?v=900fc094";
+import { format } from "/node_modules/.vite/deps/date-fns.js?v=900fc094";
+import { fr } from "/node_modules/.vite/deps/date-fns_locale.js?v=900fc094";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "/src/components/ui/dialog.tsx";
+import { buildInvoiceHtml } from "/src/templates/invoice.ts?t=1763489618034";
+import { buildDeliveryNoteHtml } from "/src/templates/delivery-note.ts?t=1763489618034";
+import { isReactiveType } from "/src/lib/utils.ts";
+import { toast } from "/node_modules/.vite/deps/sonner.js?v=900fc094";
+const depotOrder = [
+    "A",
+    "B",
+    "C"
+];
+const formatDistribution = (sale, item)=>{
+    if (isReactiveType(item.productType)) {
+        return "-";
+    }
+    const distribution = item.quantityPerDepot ?? {
+        [sale.depot]: item.quantity
+    };
+    return depotOrder.map((depot)=>{
+        const qty = distribution[depot] ?? 0;
+        return qty > 0 ? `${depot}:${qty}` : null;
+    }).filter(Boolean).join(" | ") || "-";
+};
+const formatPurchaseDistribution = (item)=>{
+    if (isReactiveType(item.productType)) {
+        return "-";
+    }
+    const perDepot = item.quantityPerDepot ?? {};
+    return depotOrder.map((depot)=>{
+        const qty = perDepot[depot] ?? 0;
+        return qty > 0 ? `${depot}:${qty}` : null;
+    }).filter(Boolean).join(" | ") || "-";
+};
+const buildTransactions = (sales, purchases)=>{
+    const saleTx = sales.map((sale)=>({
+            kind: "sale",
+            sale,
+            id: sale.id,
+            code: sale.invoiceNumber,
+            date: sale.date,
+            counterpart: sale.clientName,
+            total: sale.totalTTC
+        }));
+    const purchaseTx = purchases.map((purchase)=>({
+            kind: "purchase",
+            purchase,
+            id: purchase.id,
+            code: purchase.code,
+            date: purchase.purchaseDate,
+            counterpart: purchase.supplierName,
+            total: purchase.totalTTC
+        }));
+    return [
+        ...saleTx,
+        ...purchaseTx
+    ].sort((a, b)=>new Date(b.date).getTime() - new Date(a.date).getTime());
+};
+const buildRevertedProducts = (products, purchase)=>{
+    const delta = new Map();
+    purchase.items.forEach((item)=>{
+        if (!item.productId || isReactiveType(item.productType)) {
+            return;
+        }
+        const perDepot = item.quantityPerDepot ?? {};
+        const entry = delta.get(item.productId) ?? {
+            A: 0,
+            B: 0,
+            C: 0
+        };
+        entry.A += perDepot.A ?? 0;
+        entry.B += perDepot.B ?? 0;
+        entry.C += perDepot.C ?? 0;
+        delta.set(item.productId, entry);
+    });
+    return products.map((product)=>{
+        const change = delta.get(product.id);
+        if (!change) {
+            return product;
+        }
+        return {
+            ...product,
+            stockA: product.stockA - change.A,
+            stockB: product.stockB - change.B,
+            stockC: product.stockC - change.C
+        };
+    });
+};
+const History = ()=>{
+    _s();
+    const { sales, purchases, clients, suppliers, products, deleteSale, deletePurchase } = useApp();
+    const [search, setSearch] = useState("");
+    const [selectedTransaction, setSelectedTransaction] = useState(null);
+    const transactions = useMemo(()=>buildTransactions(sales, purchases), [
+        sales,
+        purchases
+    ]);
+    const filteredTransactions = useMemo(()=>{
+        const term = search.trim().toLowerCase();
+        if (!term) {
+            return transactions;
+        }
+        return transactions.filter((transaction)=>transaction.code.toLowerCase().includes(term) || transaction.counterpart.toLowerCase().includes(term));
+    }, [
+        transactions,
+        search
+    ]);
+    const printInvoice = (sale)=>{
+        const client = clients.find((c)=>c.id === sale.clientId);
+        if (!client) return;
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) return;
+        const deliveryNoteHtml = buildDeliveryNoteHtml(sale, client);
+        const invoiceHTML = buildInvoiceHtml(sale, client, {
+            appendContent: deliveryNoteHtml
+        });
+        printWindow.document.write(invoiceHTML);
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(()=>{
+            printWindow.print();
+        }, 250);
+    };
+    const handleDeleteTransaction = async (transaction)=>{
+        if (transaction.kind === "sale") {
+            if (!confirm("Êtes-vous sûr de vouloir supprimer cette vente ?")) {
+                return;
+            }
+            try {
+                await deleteSale(transaction.id);
+                setSelectedTransaction((prev)=>prev?.id === transaction.id ? null : prev);
+                toast.success("Vente supprimée");
+            } catch (error) {
+                console.error("Erreur lors de la suppression de la vente:", error);
+                toast.error("Impossible de supprimer la vente.");
+            }
+            return;
+        }
+        if (!transaction.purchase) {
+            return;
+        }
+        if (!confirm("Êtes-vous sûr de vouloir supprimer cet achat ?")) {
+            return;
+        }
+        try {
+            const revertedProducts = buildRevertedProducts(products, transaction.purchase);
+            await deletePurchase(transaction.id, revertedProducts);
+            setSelectedTransaction((prev)=>prev?.id === transaction.id ? null : prev);
+            toast.success("Achat supprimé");
+        } catch (error) {
+            console.error("Erreur lors de la suppression de l'achat:", error);
+            toast.error("Impossible de supprimer l'achat.");
+        }
+    };
+    const renderSaleDetails = (sale)=>/*#__PURE__*/ _jsxDEV("div", {
+            className: "space-y-4",
+            children: [
+                /*#__PURE__*/ _jsxDEV("div", {
+                    className: "grid grid-cols-2 gap-4",
+                    children: [
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            children: [
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "text-sm text-muted-foreground",
+                                    children: "N° facture"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 196,
+                                    columnNumber: 11
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "font-semibold",
+                                    children: sale.invoiceNumber
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 197,
+                                    columnNumber: 11
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                            lineNumber: 195,
+                            columnNumber: 9
+                        }, this),
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            children: [
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "text-sm text-muted-foreground",
+                                    children: "Date"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 200,
+                                    columnNumber: 11
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "font-semibold",
+                                    children: format(new Date(sale.date), "dd MMMM yyyy à HH:mm", {
+                                        locale: fr
+                                    })
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 201,
+                                    columnNumber: 11
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                            lineNumber: 199,
+                            columnNumber: 9
+                        }, this),
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            children: [
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "text-sm text-muted-foreground",
+                                    children: "Client"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 206,
+                                    columnNumber: 11
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "font-semibold",
+                                    children: sale.clientName
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 207,
+                                    columnNumber: 11
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                            lineNumber: 205,
+                            columnNumber: 9
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                    lineNumber: 194,
+                    columnNumber: 7
+                }, this),
+                /*#__PURE__*/ _jsxDEV("div", {
+                    className: "rounded-md border",
+                    children: /*#__PURE__*/ _jsxDEV(Table, {
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(TableHeader, {
+                                children: /*#__PURE__*/ _jsxDEV(TableRow, {
+                                    children: [
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            children: "Produit"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 215,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            children: "Détails"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 216,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            children: "Quantité"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 217,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            children: "Distribution"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 218,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            className: "text-right",
+                                            children: "Total"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 219,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 214,
+                                    columnNumber: 13
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 213,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(TableBody, {
+                                children: sale.items.map((item)=>/*#__PURE__*/ _jsxDEV(TableRow, {
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV("div", {
+                                                        className: "font-semibold",
+                                                        children: item.designation
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 226,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV("div", {
+                                                        className: "text-sm text-muted-foreground",
+                                                        children: item.productCode
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 227,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 225,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                className: "text-sm text-muted-foreground",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV("div", {
+                                                        children: isReactiveType(item.productType) ? "Produit réactif" : `Type : ${item.productType}`
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 230,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    item.reactiveStartDate && item.reactiveEndDate && /*#__PURE__*/ _jsxDEV("div", {
+                                                        children: [
+                                                            "Période : ",
+                                                            new Date(item.reactiveStartDate).toLocaleDateString("fr-FR"),
+                                                            " au",
+                                                            " ",
+                                                            new Date(item.reactiveEndDate).toLocaleDateString("fr-FR")
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 232,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 229,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                children: item.quantity
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 238,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                children: formatDistribution(sale, item)
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 239,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                className: "text-right",
+                                                children: item.total.toFixed(2)
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 240,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, item.productId, true, {
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                        lineNumber: 224,
+                                        columnNumber: 15
+                                    }, this))
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 222,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                        lineNumber: 212,
+                        columnNumber: 9
+                    }, this)
+                }, void 0, false, {
+                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                    lineNumber: 211,
+                    columnNumber: 7
+                }, this)
+            ]
+        }, void 0, true, {
+            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+            lineNumber: 193,
+            columnNumber: 5
+        }, this);
+    const renderPurchaseDetails = (purchase)=>{
+        const supplier = suppliers.find((supplier)=>supplier.id === purchase.supplierId);
+        return /*#__PURE__*/ _jsxDEV("div", {
+            className: "space-y-4",
+            children: [
+                /*#__PURE__*/ _jsxDEV("div", {
+                    className: "grid grid-cols-2 gap-4",
+                    children: [
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            children: [
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "text-sm text-muted-foreground",
+                                    children: "Code d'achat"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 255,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "font-semibold",
+                                    children: purchase.code
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 256,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                            lineNumber: 254,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            children: [
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "text-sm text-muted-foreground",
+                                    children: "Date"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 259,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "font-semibold",
+                                    children: format(new Date(purchase.purchaseDate), "dd MMMM yyyy à HH:mm", {
+                                        locale: fr
+                                    })
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 260,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                            lineNumber: 258,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            children: [
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "text-sm text-muted-foreground",
+                                    children: "Fournisseur"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 265,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "font-semibold",
+                                    children: purchase.supplierName
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 266,
+                                    columnNumber: 13
+                                }, this),
+                                supplier && /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "text-sm text-muted-foreground",
+                                    children: [
+                                        supplier.phone,
+                                        " • ",
+                                        supplier.email
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 268,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                            lineNumber: 264,
+                            columnNumber: 11
+                        }, this),
+                        purchase.notes && /*#__PURE__*/ _jsxDEV("div", {
+                            children: [
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "text-sm text-muted-foreground",
+                                    children: "Notes"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 275,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV("p", {
+                                    className: "font-semibold whitespace-pre-line",
+                                    children: purchase.notes
+                                }, void 0, false, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 276,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                            lineNumber: 274,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                    lineNumber: 253,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ _jsxDEV("div", {
+                    className: "rounded-md border",
+                    children: /*#__PURE__*/ _jsxDEV(Table, {
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(TableHeader, {
+                                children: /*#__PURE__*/ _jsxDEV(TableRow, {
+                                    children: [
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            children: "Produit"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 285,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            children: "Détails"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 286,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            children: "Quantité"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 287,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            children: "Répartition"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 288,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableHead, {
+                                            className: "text-right",
+                                            children: "Total"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 289,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 284,
+                                    columnNumber: 15
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 283,
+                                columnNumber: 13
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(TableBody, {
+                                children: purchase.items.map((item, index)=>{
+                                    const key = item.productId ? `${item.productId}-${index}` : `${item.productCode}-${index}`;
+                                    return /*#__PURE__*/ _jsxDEV(TableRow, {
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV("div", {
+                                                        className: "font-semibold",
+                                                        children: item.designation
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 298,
+                                                        columnNumber: 23
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV("div", {
+                                                        className: "text-sm text-muted-foreground",
+                                                        children: item.productCode
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 299,
+                                                        columnNumber: 23
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 297,
+                                                columnNumber: 21
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                className: "text-sm text-muted-foreground",
+                                                children: [
+                                                    "Type : ",
+                                                    item.productType
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 301,
+                                                columnNumber: 21
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                children: item.quantity
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 304,
+                                                columnNumber: 21
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                children: formatPurchaseDistribution(item)
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 305,
+                                                columnNumber: 21
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                className: "text-right",
+                                                children: item.total.toFixed(2)
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 306,
+                                                columnNumber: 21
+                                            }, this)
+                                        ]
+                                    }, key, true, {
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                        lineNumber: 296,
+                                        columnNumber: 19
+                                    }, this);
+                                })
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 292,
+                                columnNumber: 13
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                        lineNumber: 282,
+                        columnNumber: 11
+                    }, this)
+                }, void 0, false, {
+                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                    lineNumber: 281,
+                    columnNumber: 9
+                }, this)
+            ]
+        }, void 0, true, {
+            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+            lineNumber: 252,
+            columnNumber: 7
+        }, this);
+    };
+    return /*#__PURE__*/ _jsxDEV("div", {
+        className: "space-y-6",
+        children: [
+            /*#__PURE__*/ _jsxDEV("div", {
+                children: [
+                    /*#__PURE__*/ _jsxDEV("h1", {
+                        className: "text-3xl font-bold",
+                        children: "Historique des transactions"
+                    }, void 0, false, {
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                        lineNumber: 320,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV("p", {
+                        className: "text-muted-foreground",
+                        children: "Ventes et achats enregistrés dans l'application."
+                    }, void 0, false, {
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                        lineNumber: 321,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                lineNumber: 319,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV(Card, {
+                children: [
+                    /*#__PURE__*/ _jsxDEV(CardHeader, {
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                children: "Liste des transactions"
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 326,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardDescription, {
+                                children: "Suivi global des ventes et achats."
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 327,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                        lineNumber: 325,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(CardContent, {
+                        children: [
+                            /*#__PURE__*/ _jsxDEV("div", {
+                                className: "mb-4",
+                                children: /*#__PURE__*/ _jsxDEV("div", {
+                                    className: "relative",
+                                    children: [
+                                        /*#__PURE__*/ _jsxDEV(Search, {
+                                            className: "absolute left-2 top-2.5 h-4 w-4 text-muted-foreground"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 332,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(Input, {
+                                            placeholder: "Rechercher par référence ou interlocuteur...",
+                                            value: search,
+                                            onChange: (event)=>setSearch(event.target.value),
+                                            className: "pl-8"
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 333,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 331,
+                                    columnNumber: 13
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 330,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV("div", {
+                                className: "rounded-md border",
+                                children: /*#__PURE__*/ _jsxDEV(Table, {
+                                    children: [
+                                        /*#__PURE__*/ _jsxDEV(TableHeader, {
+                                            children: /*#__PURE__*/ _jsxDEV(TableRow, {
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                        children: "Référence"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 346,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                        children: "Date"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 347,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                        children: "Interlocuteur"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 348,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                        children: "Statut"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 349,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                        className: "text-right",
+                                                        children: "Total TTC (DH)"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 350,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                        className: "text-right",
+                                                        children: "Actions"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                        lineNumber: 351,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 345,
+                                                columnNumber: 17
+                                            }, this)
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 344,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(TableBody, {
+                                            children: filteredTransactions.length === 0 ? /*#__PURE__*/ _jsxDEV(TableRow, {
+                                                children: /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                    colSpan: 6,
+                                                    className: "text-center text-muted-foreground",
+                                                    children: "Aucune transaction trouvée"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                    lineNumber: 357,
+                                                    columnNumber: 21
+                                                }, this)
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                lineNumber: 356,
+                                                columnNumber: 19
+                                            }, this) : filteredTransactions.map((transaction)=>/*#__PURE__*/ _jsxDEV(TableRow, {
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                            className: "font-medium",
+                                                            children: transaction.code
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                            lineNumber: 364,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                            children: format(new Date(transaction.date), "dd/MM/yyyy à HH:mm", {
+                                                                locale: fr
+                                                            })
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                            lineNumber: 365,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                            children: transaction.counterpart
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                            lineNumber: 368,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                            children: /*#__PURE__*/ _jsxDEV(Badge, {
+                                                                className: transaction.kind === "sale" ? "border border-green-600 text-green-700 bg-transparent hover:bg-transparent" : "border border-blue-600 text-blue-700 bg-transparent hover:bg-transparent",
+                                                                children: transaction.kind === "sale" ? "Vendu" : "Acheté"
+                                                            }, void 0, false, {
+                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                                lineNumber: 370,
+                                                                columnNumber: 25
+                                                            }, this)
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                            lineNumber: 369,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                            className: "text-right font-semibold",
+                                                            children: transaction.total.toFixed(2)
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                            lineNumber: 380,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                            className: "text-right",
+                                                            children: /*#__PURE__*/ _jsxDEV("div", {
+                                                                className: "flex justify-end gap-2",
+                                                                children: [
+                                                                    /*#__PURE__*/ _jsxDEV(Button, {
+                                                                        variant: "outline",
+                                                                        size: "sm",
+                                                                        onClick: ()=>setSelectedTransaction(transaction),
+                                                                        children: /*#__PURE__*/ _jsxDEV(FileText, {
+                                                                            className: "h-4 w-4"
+                                                                        }, void 0, false, {
+                                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                                            lineNumber: 386,
+                                                                            columnNumber: 29
+                                                                        }, this)
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                                        lineNumber: 385,
+                                                                        columnNumber: 27
+                                                                    }, this),
+                                                                    transaction.kind === "sale" && transaction.sale && /*#__PURE__*/ _jsxDEV(Button, {
+                                                                        variant: "default",
+                                                                        size: "sm",
+                                                                        onClick: ()=>printInvoice(transaction.sale),
+                                                                        children: /*#__PURE__*/ _jsxDEV(Printer, {
+                                                                            className: "h-4 w-4"
+                                                                        }, void 0, false, {
+                                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                                            lineNumber: 390,
+                                                                            columnNumber: 31
+                                                                        }, this)
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                                        lineNumber: 389,
+                                                                        columnNumber: 29
+                                                                    }, this),
+                                                                    /*#__PURE__*/ _jsxDEV(Button, {
+                                                                        variant: "destructive",
+                                                                        size: "sm",
+                                                                        onClick: ()=>handleDeleteTransaction(transaction),
+                                                                        children: /*#__PURE__*/ _jsxDEV(Trash2, {
+                                                                            className: "h-4 w-4"
+                                                                        }, void 0, false, {
+                                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                                            lineNumber: 398,
+                                                                            columnNumber: 29
+                                                                        }, this)
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                                        lineNumber: 393,
+                                                                        columnNumber: 27
+                                                                    }, this)
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                                lineNumber: 384,
+                                                                columnNumber: 25
+                                                            }, this)
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                            lineNumber: 383,
+                                                            columnNumber: 23
+                                                        }, this)
+                                                    ]
+                                                }, transaction.id, true, {
+                                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                                    lineNumber: 363,
+                                                    columnNumber: 21
+                                                }, this))
+                                        }, void 0, false, {
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                            lineNumber: 354,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                    lineNumber: 343,
+                                    columnNumber: 13
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 342,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                        lineNumber: 329,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                lineNumber: 324,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV(Dialog, {
+                open: !!selectedTransaction,
+                onOpenChange: ()=>setSelectedTransaction(null),
+                children: /*#__PURE__*/ _jsxDEV(DialogContent, {
+                    className: "max-w-3xl max-h-[80vh] overflow-y-auto",
+                    children: [
+                        /*#__PURE__*/ _jsxDEV(DialogHeader, {
+                            children: /*#__PURE__*/ _jsxDEV(DialogTitle, {
+                                children: selectedTransaction?.kind === "sale" ? "Détails de la vente" : "Détails de l'achat"
+                            }, void 0, false, {
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                                lineNumber: 414,
+                                columnNumber: 9
+                            }, this)
+                        }, void 0, false, {
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                            lineNumber: 413,
+                            columnNumber: 7
+                        }, this),
+                        selectedTransaction?.kind === "sale" && selectedTransaction.sale && renderSaleDetails(selectedTransaction.sale),
+                        selectedTransaction?.kind === "purchase" && selectedTransaction.purchase && renderPurchaseDetails(selectedTransaction.purchase)
+                    ]
+                }, void 0, true, {
+                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                    lineNumber: 412,
+                    columnNumber: 5
+                }, this)
+            }, void 0, false, {
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+                lineNumber: 411,
+                columnNumber: 3
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx",
+        lineNumber: 318,
+        columnNumber: 5
+    }, this);
+};
+_s(History, "Kps3oF+GE344JF+A83mm74pLbI8=", false, function() {
+    return [
+        useApp
+    ];
+});
+_c = History;
+export default History;
+var _c;
+$RefreshReg$(_c, "History");
+
+
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+
+
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/History.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIkhpc3RvcnkudHN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZU1lbW8sIHVzZVN0YXRlIH0gZnJvbSBcInJlYWN0XCI7XHJcbmltcG9ydCB7IHVzZUFwcCB9IGZyb20gXCJAL2NvbnRleHRzL0FwcENvbnRleHRcIjtcclxuaW1wb3J0IHsgQnV0dG9uIH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS9idXR0b25cIjtcclxuaW1wb3J0IHsgSW5wdXQgfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2lucHV0XCI7XHJcbmltcG9ydCB7IENhcmQsIENhcmRDb250ZW50LCBDYXJkRGVzY3JpcHRpb24sIENhcmRIZWFkZXIsIENhcmRUaXRsZSB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvY2FyZFwiO1xyXG5pbXBvcnQgeyBUYWJsZSwgVGFibGVCb2R5LCBUYWJsZUNlbGwsIFRhYmxlSGVhZCwgVGFibGVIZWFkZXIsIFRhYmxlUm93IH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS90YWJsZVwiO1xyXG5pbXBvcnQgeyBCYWRnZSB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvYmFkZ2VcIjtcclxuaW1wb3J0IHsgU2VhcmNoLCBQcmludGVyLCBGaWxlVGV4dCwgVHJhc2gyIH0gZnJvbSBcImx1Y2lkZS1yZWFjdFwiO1xyXG5pbXBvcnQgeyBmb3JtYXQgfSBmcm9tIFwiZGF0ZS1mbnNcIjtcclxuaW1wb3J0IHsgZnIgfSBmcm9tIFwiZGF0ZS1mbnMvbG9jYWxlXCI7XHJcbmltcG9ydCB7IERpYWxvZywgRGlhbG9nQ29udGVudCwgRGlhbG9nSGVhZGVyLCBEaWFsb2dUaXRsZSB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvZGlhbG9nXCI7XHJcbmltcG9ydCB7IFNhbGUsIFB1cmNoYXNlLCBEZXBvdCwgUHVyY2hhc2VJdGVtLCBQcm9kdWN0IH0gZnJvbSBcIkAvdHlwZXNcIjtcclxuaW1wb3J0IHsgYnVpbGRJbnZvaWNlSHRtbCB9IGZyb20gXCJAL3RlbXBsYXRlcy9pbnZvaWNlXCI7XHJcbmltcG9ydCB7IGJ1aWxkRGVsaXZlcnlOb3RlSHRtbCB9IGZyb20gXCJAL3RlbXBsYXRlcy9kZWxpdmVyeS1ub3RlXCI7XHJcbmltcG9ydCB7IGlzUmVhY3RpdmVUeXBlIH0gZnJvbSBcIkAvbGliL3V0aWxzXCI7XHJcbmltcG9ydCB7IHRvYXN0IH0gZnJvbSBcInNvbm5lclwiO1xyXG5cclxuY29uc3QgZGVwb3RPcmRlcjogRGVwb3RbXSA9IFtcIkFcIiwgXCJCXCIsIFwiQ1wiXTtcclxuXHJcbmNvbnN0IGZvcm1hdERpc3RyaWJ1dGlvbiA9IChzYWxlOiBTYWxlLCBpdGVtOiBTYWxlW1wiaXRlbXNcIl1bbnVtYmVyXSkgPT4ge1xyXG4gIGlmIChpc1JlYWN0aXZlVHlwZShpdGVtLnByb2R1Y3RUeXBlKSkge1xyXG4gICAgcmV0dXJuIFwiLVwiO1xyXG4gIH1cclxuXHJcbiAgY29uc3QgZGlzdHJpYnV0aW9uID1cclxuICAgIGl0ZW0ucXVhbnRpdHlQZXJEZXBvdCA/P1xyXG4gICAgKHtcclxuICAgICAgW3NhbGUuZGVwb3RdOiBpdGVtLnF1YW50aXR5LFxyXG4gICAgfSBhcyBQYXJ0aWFsPFJlY29yZDxEZXBvdCwgbnVtYmVyPj4pO1xyXG5cclxuICByZXR1cm4gKFxyXG4gICAgZGVwb3RPcmRlclxyXG4gICAgICAubWFwKChkZXBvdCkgPT4ge1xyXG4gICAgICAgIGNvbnN0IHF0eSA9IGRpc3RyaWJ1dGlvbltkZXBvdF0gPz8gMDtcclxuICAgICAgICByZXR1cm4gcXR5ID4gMCA/IGAke2RlcG90fToke3F0eX1gIDogbnVsbDtcclxuICAgICAgfSlcclxuICAgICAgLmZpbHRlcihCb29sZWFuKVxyXG4gICAgICAuam9pbihcIiB8IFwiKSB8fCBcIi1cIlxyXG4gICk7XHJcbn07XHJcblxyXG5jb25zdCBmb3JtYXRQdXJjaGFzZURpc3RyaWJ1dGlvbiA9IChpdGVtOiBQdXJjaGFzZUl0ZW0pID0+IHtcclxuICBpZiAoaXNSZWFjdGl2ZVR5cGUoaXRlbS5wcm9kdWN0VHlwZSkpIHtcclxuICAgIHJldHVybiBcIi1cIjtcclxuICB9XHJcbiAgY29uc3QgcGVyRGVwb3QgPSBpdGVtLnF1YW50aXR5UGVyRGVwb3QgPz8ge307XHJcbiAgcmV0dXJuIChcclxuICAgIGRlcG90T3JkZXJcclxuICAgICAgLm1hcCgoZGVwb3QpID0+IHtcclxuICAgICAgICBjb25zdCBxdHkgPSBwZXJEZXBvdFtkZXBvdF0gPz8gMDtcclxuICAgICAgICByZXR1cm4gcXR5ID4gMCA/IGAke2RlcG90fToke3F0eX1gIDogbnVsbDtcclxuICAgICAgfSlcclxuICAgICAgLmZpbHRlcihCb29sZWFuKVxyXG4gICAgICAuam9pbihcIiB8IFwiKSB8fCBcIi1cIlxyXG4gICk7XHJcbn07XHJcblxyXG50eXBlIFRyYW5zYWN0aW9uID0ge1xyXG4gIGtpbmQ6IFwic2FsZVwiIHwgXCJwdXJjaGFzZVwiO1xyXG4gIHNhbGU/OiBTYWxlO1xyXG4gIHB1cmNoYXNlPzogUHVyY2hhc2U7XHJcbiAgaWQ6IHN0cmluZztcclxuICBjb2RlOiBzdHJpbmc7XHJcbiAgZGF0ZTogc3RyaW5nO1xyXG4gIGNvdW50ZXJwYXJ0OiBzdHJpbmc7XHJcbiAgdG90YWw6IG51bWJlcjtcclxufTtcclxuXHJcbmNvbnN0IGJ1aWxkVHJhbnNhY3Rpb25zID0gKHNhbGVzOiBTYWxlW10sIHB1cmNoYXNlczogUHVyY2hhc2VbXSk6IFRyYW5zYWN0aW9uW10gPT4ge1xyXG4gIGNvbnN0IHNhbGVUeCA9IHNhbGVzLm1hcCgoc2FsZSkgPT4gKHtcclxuICAgIGtpbmQ6IFwic2FsZVwiIGFzIGNvbnN0LFxyXG4gICAgc2FsZSxcclxuICAgIGlkOiBzYWxlLmlkLFxyXG4gICAgY29kZTogc2FsZS5pbnZvaWNlTnVtYmVyLFxyXG4gICAgZGF0ZTogc2FsZS5kYXRlLFxyXG4gICAgY291bnRlcnBhcnQ6IHNhbGUuY2xpZW50TmFtZSxcclxuICAgIHRvdGFsOiBzYWxlLnRvdGFsVFRDLFxyXG4gIH0pKTtcclxuXHJcbiAgY29uc3QgcHVyY2hhc2VUeCA9IHB1cmNoYXNlcy5tYXAoKHB1cmNoYXNlKSA9PiAoe1xyXG4gICAga2luZDogXCJwdXJjaGFzZVwiIGFzIGNvbnN0LFxyXG4gICAgcHVyY2hhc2UsXHJcbiAgICBpZDogcHVyY2hhc2UuaWQsXHJcbiAgICBjb2RlOiBwdXJjaGFzZS5jb2RlLFxyXG4gICAgZGF0ZTogcHVyY2hhc2UucHVyY2hhc2VEYXRlLFxyXG4gICAgY291bnRlcnBhcnQ6IHB1cmNoYXNlLnN1cHBsaWVyTmFtZSxcclxuICAgIHRvdGFsOiBwdXJjaGFzZS50b3RhbFRUQyxcclxuICB9KSk7XHJcblxyXG4gIHJldHVybiBbLi4uc2FsZVR4LCAuLi5wdXJjaGFzZVR4XS5zb3J0KFxyXG4gICAgKGEsIGIpID0+IG5ldyBEYXRlKGIuZGF0ZSkuZ2V0VGltZSgpIC0gbmV3IERhdGUoYS5kYXRlKS5nZXRUaW1lKCksXHJcbiAgKTtcclxufTtcclxuXHJcbmNvbnN0IGJ1aWxkUmV2ZXJ0ZWRQcm9kdWN0cyA9IChwcm9kdWN0czogUHJvZHVjdFtdLCBwdXJjaGFzZTogUHVyY2hhc2UpID0+IHtcclxuICBjb25zdCBkZWx0YSA9IG5ldyBNYXA8c3RyaW5nLCB7IEE6IG51bWJlcjsgQjogbnVtYmVyOyBDOiBudW1iZXIgfT4oKTtcclxuICBwdXJjaGFzZS5pdGVtcy5mb3JFYWNoKChpdGVtKSA9PiB7XHJcbiAgICBpZiAoIWl0ZW0ucHJvZHVjdElkIHx8IGlzUmVhY3RpdmVUeXBlKGl0ZW0ucHJvZHVjdFR5cGUpKSB7XHJcbiAgICAgIHJldHVybjtcclxuICAgIH1cclxuICAgIGNvbnN0IHBlckRlcG90ID0gaXRlbS5xdWFudGl0eVBlckRlcG90ID8/IHt9O1xyXG4gICAgY29uc3QgZW50cnkgPSBkZWx0YS5nZXQoaXRlbS5wcm9kdWN0SWQpID8/IHsgQTogMCwgQjogMCwgQzogMCB9O1xyXG4gICAgZW50cnkuQSArPSBwZXJEZXBvdC5BID8/IDA7XHJcbiAgICBlbnRyeS5CICs9IHBlckRlcG90LkIgPz8gMDtcclxuICAgIGVudHJ5LkMgKz0gcGVyRGVwb3QuQyA/PyAwO1xyXG4gICAgZGVsdGEuc2V0KGl0ZW0ucHJvZHVjdElkLCBlbnRyeSk7XHJcbiAgfSk7XHJcblxyXG4gIHJldHVybiBwcm9kdWN0cy5tYXAoKHByb2R1Y3QpID0+IHtcclxuICAgIGNvbnN0IGNoYW5nZSA9IGRlbHRhLmdldChwcm9kdWN0LmlkKTtcclxuICAgIGlmICghY2hhbmdlKSB7XHJcbiAgICAgIHJldHVybiBwcm9kdWN0O1xyXG4gICAgfVxyXG4gICAgcmV0dXJuIHtcclxuICAgICAgLi4ucHJvZHVjdCxcclxuICAgICAgc3RvY2tBOiBwcm9kdWN0LnN0b2NrQSAtIGNoYW5nZS5BLFxyXG4gICAgICBzdG9ja0I6IHByb2R1Y3Quc3RvY2tCIC0gY2hhbmdlLkIsXHJcbiAgICAgIHN0b2NrQzogcHJvZHVjdC5zdG9ja0MgLSBjaGFuZ2UuQyxcclxuICAgIH07XHJcbiAgfSk7XHJcbn07XHJcblxyXG5jb25zdCBIaXN0b3J5ID0gKCkgPT4ge1xyXG4gIGNvbnN0IHsgc2FsZXMsIHB1cmNoYXNlcywgY2xpZW50cywgc3VwcGxpZXJzLCBwcm9kdWN0cywgZGVsZXRlU2FsZSwgZGVsZXRlUHVyY2hhc2UgfSA9IHVzZUFwcCgpO1xyXG4gIGNvbnN0IFtzZWFyY2gsIHNldFNlYXJjaF0gPSB1c2VTdGF0ZShcIlwiKTtcclxuICBjb25zdCBbc2VsZWN0ZWRUcmFuc2FjdGlvbiwgc2V0U2VsZWN0ZWRUcmFuc2FjdGlvbl0gPSB1c2VTdGF0ZTxUcmFuc2FjdGlvbiB8IG51bGw+KG51bGwpO1xyXG5cclxuICBjb25zdCB0cmFuc2FjdGlvbnMgPSB1c2VNZW1vKCgpID0+IGJ1aWxkVHJhbnNhY3Rpb25zKHNhbGVzLCBwdXJjaGFzZXMpLCBbc2FsZXMsIHB1cmNoYXNlc10pO1xyXG5cclxuICBjb25zdCBmaWx0ZXJlZFRyYW5zYWN0aW9ucyA9IHVzZU1lbW8oKCkgPT4ge1xyXG4gICAgY29uc3QgdGVybSA9IHNlYXJjaC50cmltKCkudG9Mb3dlckNhc2UoKTtcclxuICAgIGlmICghdGVybSkge1xyXG4gICAgICByZXR1cm4gdHJhbnNhY3Rpb25zO1xyXG4gICAgfVxyXG4gICAgcmV0dXJuIHRyYW5zYWN0aW9ucy5maWx0ZXIoXHJcbiAgICAgICh0cmFuc2FjdGlvbikgPT5cclxuICAgICAgICB0cmFuc2FjdGlvbi5jb2RlLnRvTG93ZXJDYXNlKCkuaW5jbHVkZXModGVybSkgfHxcclxuICAgICAgICB0cmFuc2FjdGlvbi5jb3VudGVycGFydC50b0xvd2VyQ2FzZSgpLmluY2x1ZGVzKHRlcm0pLFxyXG4gICAgKTtcclxuICB9LCBbdHJhbnNhY3Rpb25zLCBzZWFyY2hdKTtcclxuXHJcbiAgY29uc3QgcHJpbnRJbnZvaWNlID0gKHNhbGU6IFNhbGUpID0+IHtcclxuICAgIGNvbnN0IGNsaWVudCA9IGNsaWVudHMuZmluZCgoYykgPT4gYy5pZCA9PT0gc2FsZS5jbGllbnRJZCk7XHJcbiAgICBpZiAoIWNsaWVudCkgcmV0dXJuO1xyXG5cclxuICAgIGNvbnN0IHByaW50V2luZG93ID0gd2luZG93Lm9wZW4oXCJcIiwgXCJfYmxhbmtcIik7XHJcbiAgICBpZiAoIXByaW50V2luZG93KSByZXR1cm47XHJcblxyXG4gICAgY29uc3QgZGVsaXZlcnlOb3RlSHRtbCA9IGJ1aWxkRGVsaXZlcnlOb3RlSHRtbChzYWxlLCBjbGllbnQpO1xyXG4gICAgY29uc3QgaW52b2ljZUhUTUwgPSBidWlsZEludm9pY2VIdG1sKHNhbGUsIGNsaWVudCwgeyBhcHBlbmRDb250ZW50OiBkZWxpdmVyeU5vdGVIdG1sIH0pO1xyXG4gICAgcHJpbnRXaW5kb3cuZG9jdW1lbnQud3JpdGUoaW52b2ljZUhUTUwpO1xyXG4gICAgcHJpbnRXaW5kb3cuZG9jdW1lbnQuY2xvc2UoKTtcclxuICAgIHByaW50V2luZG93LmZvY3VzKCk7XHJcbiAgICBzZXRUaW1lb3V0KCgpID0+IHtcclxuICAgICAgcHJpbnRXaW5kb3cucHJpbnQoKTtcclxuICAgIH0sIDI1MCk7XHJcbiAgfTtcclxuXHJcbiAgY29uc3QgaGFuZGxlRGVsZXRlVHJhbnNhY3Rpb24gPSBhc3luYyAodHJhbnNhY3Rpb246IFRyYW5zYWN0aW9uKSA9PiB7XHJcbiAgICBpZiAodHJhbnNhY3Rpb24ua2luZCA9PT0gXCJzYWxlXCIpIHtcclxuICAgICAgaWYgKCFjb25maXJtKFwiw4p0ZXMtdm91cyBzw7tyIGRlIHZvdWxvaXIgc3VwcHJpbWVyIGNldHRlIHZlbnRlID9cIikpIHtcclxuICAgICAgICByZXR1cm47XHJcbiAgICAgIH1cclxuICAgICAgdHJ5IHtcclxuICAgICAgICBhd2FpdCBkZWxldGVTYWxlKHRyYW5zYWN0aW9uLmlkKTtcclxuICAgICAgICBzZXRTZWxlY3RlZFRyYW5zYWN0aW9uKChwcmV2KSA9PiAocHJldj8uaWQgPT09IHRyYW5zYWN0aW9uLmlkID8gbnVsbCA6IHByZXYpKTtcclxuICAgICAgICB0b2FzdC5zdWNjZXNzKFwiVmVudGUgc3VwcHJpbcOpZVwiKTtcclxuICAgICAgfSBjYXRjaCAoZXJyb3IpIHtcclxuICAgICAgICBjb25zb2xlLmVycm9yKFwiRXJyZXVyIGxvcnMgZGUgbGEgc3VwcHJlc3Npb24gZGUgbGEgdmVudGU6XCIsIGVycm9yKTtcclxuICAgICAgICB0b2FzdC5lcnJvcihcIkltcG9zc2libGUgZGUgc3VwcHJpbWVyIGxhIHZlbnRlLlwiKTtcclxuICAgICAgfVxyXG4gICAgICByZXR1cm47XHJcbiAgICB9XHJcblxyXG4gICAgaWYgKCF0cmFuc2FjdGlvbi5wdXJjaGFzZSkge1xyXG4gICAgICByZXR1cm47XHJcbiAgICB9XHJcbiAgICBpZiAoIWNvbmZpcm0oXCLDinRlcy12b3VzIHPDu3IgZGUgdm91bG9pciBzdXBwcmltZXIgY2V0IGFjaGF0ID9cIikpIHtcclxuICAgICAgcmV0dXJuO1xyXG4gICAgfVxyXG4gICAgdHJ5IHtcclxuICAgICAgY29uc3QgcmV2ZXJ0ZWRQcm9kdWN0cyA9IGJ1aWxkUmV2ZXJ0ZWRQcm9kdWN0cyhwcm9kdWN0cywgdHJhbnNhY3Rpb24ucHVyY2hhc2UpO1xyXG4gICAgICBhd2FpdCBkZWxldGVQdXJjaGFzZSh0cmFuc2FjdGlvbi5pZCwgcmV2ZXJ0ZWRQcm9kdWN0cyk7XHJcbiAgICAgIHNldFNlbGVjdGVkVHJhbnNhY3Rpb24oKHByZXYpID0+IChwcmV2Py5pZCA9PT0gdHJhbnNhY3Rpb24uaWQgPyBudWxsIDogcHJldikpO1xyXG4gICAgICB0b2FzdC5zdWNjZXNzKFwiQWNoYXQgc3VwcHJpbcOpXCIpO1xyXG4gICAgfSBjYXRjaCAoZXJyb3IpIHtcclxuICAgICAgY29uc29sZS5lcnJvcihcIkVycmV1ciBsb3JzIGRlIGxhIHN1cHByZXNzaW9uIGRlIGwnYWNoYXQ6XCIsIGVycm9yKTtcclxuICAgICAgdG9hc3QuZXJyb3IoXCJJbXBvc3NpYmxlIGRlIHN1cHByaW1lciBsJ2FjaGF0LlwiKTtcclxuICAgIH1cclxuICB9O1xyXG5cclxuICBjb25zdCByZW5kZXJTYWxlRGV0YWlscyA9IChzYWxlOiBTYWxlKSA9PiAoXHJcbiAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktNFwiPlxyXG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImdyaWQgZ3JpZC1jb2xzLTIgZ2FwLTRcIj5cclxuICAgICAgICA8ZGl2PlxyXG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LW11dGVkLWZvcmVncm91bmRcIj5OwrAgZmFjdHVyZTwvcD5cclxuICAgICAgICAgIDxwIGNsYXNzTmFtZT1cImZvbnQtc2VtaWJvbGRcIj57c2FsZS5pbnZvaWNlTnVtYmVyfTwvcD5cclxuICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8ZGl2PlxyXG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LW11dGVkLWZvcmVncm91bmRcIj5EYXRlPC9wPlxyXG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwiZm9udC1zZW1pYm9sZFwiPlxyXG4gICAgICAgICAgICB7Zm9ybWF0KG5ldyBEYXRlKHNhbGUuZGF0ZSksIFwiZGQgTU1NTSB5eXl5IMOgIEhIOm1tXCIsIHsgbG9jYWxlOiBmciB9KX1cclxuICAgICAgICAgIDwvcD5cclxuICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8ZGl2PlxyXG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LW11dGVkLWZvcmVncm91bmRcIj5DbGllbnQ8L3A+XHJcbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJmb250LXNlbWlib2xkXCI+e3NhbGUuY2xpZW50TmFtZX08L3A+XHJcbiAgICAgICAgPC9kaXY+XHJcbiAgICAgIDwvZGl2PlxyXG5cclxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJyb3VuZGVkLW1kIGJvcmRlclwiPlxyXG4gICAgICAgIDxUYWJsZT5cclxuICAgICAgICAgIDxUYWJsZUhlYWRlcj5cclxuICAgICAgICAgICAgPFRhYmxlUm93PlxyXG4gICAgICAgICAgICAgIDxUYWJsZUhlYWQ+UHJvZHVpdDwvVGFibGVIZWFkPlxyXG4gICAgICAgICAgICAgIDxUYWJsZUhlYWQ+RMOpdGFpbHM8L1RhYmxlSGVhZD5cclxuICAgICAgICAgICAgICA8VGFibGVIZWFkPlF1YW50aXTDqTwvVGFibGVIZWFkPlxyXG4gICAgICAgICAgICAgIDxUYWJsZUhlYWQ+RGlzdHJpYnV0aW9uPC9UYWJsZUhlYWQ+XHJcbiAgICAgICAgICAgICAgPFRhYmxlSGVhZCBjbGFzc05hbWU9XCJ0ZXh0LXJpZ2h0XCI+VG90YWw8L1RhYmxlSGVhZD5cclxuICAgICAgICAgICAgPC9UYWJsZVJvdz5cclxuICAgICAgICAgIDwvVGFibGVIZWFkZXI+XHJcbiAgICAgICAgICA8VGFibGVCb2R5PlxyXG4gICAgICAgICAgICB7c2FsZS5pdGVtcy5tYXAoKGl0ZW0pID0+IChcclxuICAgICAgICAgICAgICA8VGFibGVSb3cga2V5PXtpdGVtLnByb2R1Y3RJZH0+XHJcbiAgICAgICAgICAgICAgICA8VGFibGVDZWxsPlxyXG4gICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZvbnQtc2VtaWJvbGRcIj57aXRlbS5kZXNpZ25hdGlvbn08L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LXNtIHRleHQtbXV0ZWQtZm9yZWdyb3VuZFwiPntpdGVtLnByb2R1Y3RDb2RlfTwvZGl2PlxyXG4gICAgICAgICAgICAgICAgPC9UYWJsZUNlbGw+XHJcbiAgICAgICAgICAgICAgICA8VGFibGVDZWxsIGNsYXNzTmFtZT1cInRleHQtc20gdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCI+XHJcbiAgICAgICAgICAgICAgICAgIDxkaXY+e2lzUmVhY3RpdmVUeXBlKGl0ZW0ucHJvZHVjdFR5cGUpID8gXCJQcm9kdWl0IHLDqWFjdGlmXCIgOiBgVHlwZSA6ICR7aXRlbS5wcm9kdWN0VHlwZX1gfTwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICB7aXRlbS5yZWFjdGl2ZVN0YXJ0RGF0ZSAmJiBpdGVtLnJlYWN0aXZlRW5kRGF0ZSAmJiAoXHJcbiAgICAgICAgICAgICAgICAgICAgPGRpdj5cclxuICAgICAgICAgICAgICAgICAgICAgIFDDqXJpb2RlIDoge25ldyBEYXRlKGl0ZW0ucmVhY3RpdmVTdGFydERhdGUpLnRvTG9jYWxlRGF0ZVN0cmluZyhcImZyLUZSXCIpfSBhdXtcIiBcIn1cclxuICAgICAgICAgICAgICAgICAgICAgIHtuZXcgRGF0ZShpdGVtLnJlYWN0aXZlRW5kRGF0ZSkudG9Mb2NhbGVEYXRlU3RyaW5nKFwiZnItRlJcIil9XHJcbiAgICAgICAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgICAgICAgICl9XHJcbiAgICAgICAgICAgICAgICA8L1RhYmxlQ2VsbD5cclxuICAgICAgICAgICAgICAgIDxUYWJsZUNlbGw+e2l0ZW0ucXVhbnRpdHl9PC9UYWJsZUNlbGw+XHJcbiAgICAgICAgICAgICAgICA8VGFibGVDZWxsPntmb3JtYXREaXN0cmlidXRpb24oc2FsZSwgaXRlbSl9PC9UYWJsZUNlbGw+XHJcbiAgICAgICAgICAgICAgICA8VGFibGVDZWxsIGNsYXNzTmFtZT1cInRleHQtcmlnaHRcIj57aXRlbS50b3RhbC50b0ZpeGVkKDIpfTwvVGFibGVDZWxsPlxyXG4gICAgICAgICAgICAgIDwvVGFibGVSb3c+XHJcbiAgICAgICAgICAgICkpfVxyXG4gICAgICAgICAgPC9UYWJsZUJvZHk+XHJcbiAgICAgICAgPC9UYWJsZT5cclxuICAgICAgPC9kaXY+XHJcbiAgICA8L2Rpdj5cclxuICApO1xyXG5cclxuICBjb25zdCByZW5kZXJQdXJjaGFzZURldGFpbHMgPSAocHVyY2hhc2U6IFB1cmNoYXNlKSA9PiB7XHJcbiAgICBjb25zdCBzdXBwbGllciA9IHN1cHBsaWVycy5maW5kKChzdXBwbGllcikgPT4gc3VwcGxpZXIuaWQgPT09IHB1cmNoYXNlLnN1cHBsaWVySWQpO1xyXG4gICAgcmV0dXJuIChcclxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTRcIj5cclxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImdyaWQgZ3JpZC1jb2xzLTIgZ2FwLTRcIj5cclxuICAgICAgICAgIDxkaXY+XHJcbiAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtc20gdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCI+Q29kZSBkJ2FjaGF0PC9wPlxyXG4gICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJmb250LXNlbWlib2xkXCI+e3B1cmNoYXNlLmNvZGV9PC9wPlxyXG4gICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICA8ZGl2PlxyXG4gICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXNtIHRleHQtbXV0ZWQtZm9yZWdyb3VuZFwiPkRhdGU8L3A+XHJcbiAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cImZvbnQtc2VtaWJvbGRcIj5cclxuICAgICAgICAgICAgICB7Zm9ybWF0KG5ldyBEYXRlKHB1cmNoYXNlLnB1cmNoYXNlRGF0ZSksIFwiZGQgTU1NTSB5eXl5IMOgIEhIOm1tXCIsIHsgbG9jYWxlOiBmciB9KX1cclxuICAgICAgICAgICAgPC9wPlxyXG4gICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICA8ZGl2PlxyXG4gICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXNtIHRleHQtbXV0ZWQtZm9yZWdyb3VuZFwiPkZvdXJuaXNzZXVyPC9wPlxyXG4gICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJmb250LXNlbWlib2xkXCI+e3B1cmNoYXNlLnN1cHBsaWVyTmFtZX08L3A+XHJcbiAgICAgICAgICAgIHtzdXBwbGllciAmJiAoXHJcbiAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LW11dGVkLWZvcmVncm91bmRcIj5cclxuICAgICAgICAgICAgICAgIHtzdXBwbGllci5waG9uZX0g4oCiIHtzdXBwbGllci5lbWFpbH1cclxuICAgICAgICAgICAgICA8L3A+XHJcbiAgICAgICAgICAgICl9XHJcbiAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgIHtwdXJjaGFzZS5ub3RlcyAmJiAoXHJcbiAgICAgICAgICAgIDxkaXY+XHJcbiAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LW11dGVkLWZvcmVncm91bmRcIj5Ob3RlczwvcD5cclxuICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJmb250LXNlbWlib2xkIHdoaXRlc3BhY2UtcHJlLWxpbmVcIj57cHVyY2hhc2Uubm90ZXN9PC9wPlxyXG4gICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICl9XHJcbiAgICAgICAgPC9kaXY+XHJcblxyXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwicm91bmRlZC1tZCBib3JkZXJcIj5cclxuICAgICAgICAgIDxUYWJsZT5cclxuICAgICAgICAgICAgPFRhYmxlSGVhZGVyPlxyXG4gICAgICAgICAgICAgIDxUYWJsZVJvdz5cclxuICAgICAgICAgICAgICAgIDxUYWJsZUhlYWQ+UHJvZHVpdDwvVGFibGVIZWFkPlxyXG4gICAgICAgICAgICAgICAgPFRhYmxlSGVhZD5Ew6l0YWlsczwvVGFibGVIZWFkPlxyXG4gICAgICAgICAgICAgICAgPFRhYmxlSGVhZD5RdWFudGl0w6k8L1RhYmxlSGVhZD5cclxuICAgICAgICAgICAgICAgIDxUYWJsZUhlYWQ+UsOpcGFydGl0aW9uPC9UYWJsZUhlYWQ+XHJcbiAgICAgICAgICAgICAgICA8VGFibGVIZWFkIGNsYXNzTmFtZT1cInRleHQtcmlnaHRcIj5Ub3RhbDwvVGFibGVIZWFkPlxyXG4gICAgICAgICAgICAgIDwvVGFibGVSb3c+XHJcbiAgICAgICAgICAgIDwvVGFibGVIZWFkZXI+XHJcbiAgICAgICAgICAgIDxUYWJsZUJvZHk+XHJcbiAgICAgICAgICAgICAge3B1cmNoYXNlLml0ZW1zLm1hcCgoaXRlbSwgaW5kZXgpID0+IHtcclxuICAgICAgICAgICAgICAgIGNvbnN0IGtleSA9IGl0ZW0ucHJvZHVjdElkID8gYCR7aXRlbS5wcm9kdWN0SWR9LSR7aW5kZXh9YCA6IGAke2l0ZW0ucHJvZHVjdENvZGV9LSR7aW5kZXh9YDtcclxuICAgICAgICAgICAgICAgIHJldHVybiAoXHJcbiAgICAgICAgICAgICAgICAgIDxUYWJsZVJvdyBrZXk9e2tleX0+XHJcbiAgICAgICAgICAgICAgICAgICAgPFRhYmxlQ2VsbD5cclxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZm9udC1zZW1pYm9sZFwiPntpdGVtLmRlc2lnbmF0aW9ufTwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LXNtIHRleHQtbXV0ZWQtZm9yZWdyb3VuZFwiPntpdGVtLnByb2R1Y3RDb2RlfTwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgIDwvVGFibGVDZWxsPlxyXG4gICAgICAgICAgICAgICAgICAgIDxUYWJsZUNlbGwgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LW11dGVkLWZvcmVncm91bmRcIj5cclxuICAgICAgICAgICAgICAgICAgICAgIFR5cGUgOiB7aXRlbS5wcm9kdWN0VHlwZX1cclxuICAgICAgICAgICAgICAgICAgICA8L1RhYmxlQ2VsbD5cclxuICAgICAgICAgICAgICAgICAgICA8VGFibGVDZWxsPntpdGVtLnF1YW50aXR5fTwvVGFibGVDZWxsPlxyXG4gICAgICAgICAgICAgICAgICAgIDxUYWJsZUNlbGw+e2Zvcm1hdFB1cmNoYXNlRGlzdHJpYnV0aW9uKGl0ZW0pfTwvVGFibGVDZWxsPlxyXG4gICAgICAgICAgICAgICAgICAgIDxUYWJsZUNlbGwgY2xhc3NOYW1lPVwidGV4dC1yaWdodFwiPntpdGVtLnRvdGFsLnRvRml4ZWQoMil9PC9UYWJsZUNlbGw+XHJcbiAgICAgICAgICAgICAgICAgIDwvVGFibGVSb3c+XHJcbiAgICAgICAgICAgICAgICApO1xyXG4gICAgICAgICAgICAgIH0pfVxyXG4gICAgICAgICAgICA8L1RhYmxlQm9keT5cclxuICAgICAgICAgIDwvVGFibGU+XHJcbiAgICAgICAgPC9kaXY+XHJcbiAgICAgIDwvZGl2PlxyXG4gICAgKTtcclxuICB9O1xyXG5cclxuICByZXR1cm4gKFxyXG4gICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTZcIj5cclxuICAgICAgPGRpdj5cclxuICAgICAgICA8aDEgY2xhc3NOYW1lPVwidGV4dC0zeGwgZm9udC1ib2xkXCI+SGlzdG9yaXF1ZSBkZXMgdHJhbnNhY3Rpb25zPC9oMT5cclxuICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LW11dGVkLWZvcmVncm91bmRcIj5WZW50ZXMgZXQgYWNoYXRzIGVucmVnaXN0csOpcyBkYW5zIGwnYXBwbGljYXRpb24uPC9wPlxyXG4gICAgICA8L2Rpdj5cclxuXHJcbiAgICAgIDxDYXJkPlxyXG4gICAgICAgIDxDYXJkSGVhZGVyPlxyXG4gICAgICAgICAgPENhcmRUaXRsZT5MaXN0ZSBkZXMgdHJhbnNhY3Rpb25zPC9DYXJkVGl0bGU+XHJcbiAgICAgICAgICA8Q2FyZERlc2NyaXB0aW9uPlN1aXZpIGdsb2JhbCBkZXMgdmVudGVzIGV0IGFjaGF0cy48L0NhcmREZXNjcmlwdGlvbj5cclxuICAgICAgICA8L0NhcmRIZWFkZXI+XHJcbiAgICAgICAgPENhcmRDb250ZW50PlxyXG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtYi00XCI+XHJcbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwicmVsYXRpdmVcIj5cclxuICAgICAgICAgICAgICA8U2VhcmNoIGNsYXNzTmFtZT1cImFic29sdXRlIGxlZnQtMiB0b3AtMi41IGgtNCB3LTQgdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCIgLz5cclxuICAgICAgICAgICAgICA8SW5wdXRcclxuICAgICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwiUmVjaGVyY2hlciBwYXIgcsOpZsOpcmVuY2Ugb3UgaW50ZXJsb2N1dGV1ci4uLlwiXHJcbiAgICAgICAgICAgICAgICB2YWx1ZT17c2VhcmNofVxyXG4gICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhldmVudCkgPT4gc2V0U2VhcmNoKGV2ZW50LnRhcmdldC52YWx1ZSl9XHJcbiAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJwbC04XCJcclxuICAgICAgICAgICAgICAvPlxyXG4gICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgIDwvZGl2PlxyXG5cclxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwicm91bmRlZC1tZCBib3JkZXJcIj5cclxuICAgICAgICAgICAgPFRhYmxlPlxyXG4gICAgICAgICAgICAgIDxUYWJsZUhlYWRlcj5cclxuICAgICAgICAgICAgICAgIDxUYWJsZVJvdz5cclxuICAgICAgICAgICAgICAgICAgPFRhYmxlSGVhZD5Sw6lmw6lyZW5jZTwvVGFibGVIZWFkPlxyXG4gICAgICAgICAgICAgICAgICA8VGFibGVIZWFkPkRhdGU8L1RhYmxlSGVhZD5cclxuICAgICAgICAgICAgICAgICAgPFRhYmxlSGVhZD5JbnRlcmxvY3V0ZXVyPC9UYWJsZUhlYWQ+XHJcbiAgICAgICAgICAgICAgICAgIDxUYWJsZUhlYWQ+U3RhdHV0PC9UYWJsZUhlYWQ+XHJcbiAgICAgICAgICAgICAgICAgIDxUYWJsZUhlYWQgY2xhc3NOYW1lPVwidGV4dC1yaWdodFwiPlRvdGFsIFRUQyAoREgpPC9UYWJsZUhlYWQ+XHJcbiAgICAgICAgICAgICAgICAgIDxUYWJsZUhlYWQgY2xhc3NOYW1lPVwidGV4dC1yaWdodFwiPkFjdGlvbnM8L1RhYmxlSGVhZD5cclxuICAgICAgICAgICAgICAgIDwvVGFibGVSb3c+XHJcbiAgICAgICAgICAgICAgPC9UYWJsZUhlYWRlcj5cclxuICAgICAgICAgICAgICA8VGFibGVCb2R5PlxyXG4gICAgICAgICAgICAgICAge2ZpbHRlcmVkVHJhbnNhY3Rpb25zLmxlbmd0aCA9PT0gMCA/IChcclxuICAgICAgICAgICAgICAgICAgPFRhYmxlUm93PlxyXG4gICAgICAgICAgICAgICAgICAgIDxUYWJsZUNlbGwgY29sU3Bhbj17Nn0gY2xhc3NOYW1lPVwidGV4dC1jZW50ZXIgdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCI+XHJcbiAgICAgICAgICAgICAgICAgICAgICBBdWN1bmUgdHJhbnNhY3Rpb24gdHJvdXbDqWVcclxuICAgICAgICAgICAgICAgICAgICA8L1RhYmxlQ2VsbD5cclxuICAgICAgICAgICAgICAgICAgPC9UYWJsZVJvdz5cclxuICAgICAgICAgICAgICAgICkgOiAoXHJcbiAgICAgICAgICAgICAgICAgIGZpbHRlcmVkVHJhbnNhY3Rpb25zLm1hcCgodHJhbnNhY3Rpb24pID0+IChcclxuICAgICAgICAgICAgICAgICAgICA8VGFibGVSb3cga2V5PXt0cmFuc2FjdGlvbi5pZH0+XHJcbiAgICAgICAgICAgICAgICAgICAgICA8VGFibGVDZWxsIGNsYXNzTmFtZT1cImZvbnQtbWVkaXVtXCI+e3RyYW5zYWN0aW9uLmNvZGV9PC9UYWJsZUNlbGw+XHJcbiAgICAgICAgICAgICAgICAgICAgICA8VGFibGVDZWxsPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICB7Zm9ybWF0KG5ldyBEYXRlKHRyYW5zYWN0aW9uLmRhdGUpLCBcImRkL01NL3l5eXkgw6AgSEg6bW1cIiwgeyBsb2NhbGU6IGZyIH0pfVxyXG4gICAgICAgICAgICAgICAgICAgICAgPC9UYWJsZUNlbGw+XHJcbiAgICAgICAgICAgICAgICAgICAgICA8VGFibGVDZWxsPnt0cmFuc2FjdGlvbi5jb3VudGVycGFydH08L1RhYmxlQ2VsbD5cclxuICAgICAgICAgICAgICAgICAgICAgIDxUYWJsZUNlbGw+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxCYWRnZVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICB0cmFuc2FjdGlvbi5raW5kID09PSBcInNhbGVcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/IFwiYm9yZGVyIGJvcmRlci1ncmVlbi02MDAgdGV4dC1ncmVlbi03MDAgYmctdHJhbnNwYXJlbnQgaG92ZXI6YmctdHJhbnNwYXJlbnRcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA6IFwiYm9yZGVyIGJvcmRlci1ibHVlLTYwMCB0ZXh0LWJsdWUtNzAwIGJnLXRyYW5zcGFyZW50IGhvdmVyOmJnLXRyYW5zcGFyZW50XCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICB9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgID5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICB7dHJhbnNhY3Rpb24ua2luZCA9PT0gXCJzYWxlXCIgPyBcIlZlbmR1XCIgOiBcIkFjaGV0w6lcIn1cclxuICAgICAgICAgICAgICAgICAgICAgICAgPC9CYWRnZT5cclxuICAgICAgICAgICAgICAgICAgICAgIDwvVGFibGVDZWxsPlxyXG4gICAgICAgICAgICAgICAgICAgICAgPFRhYmxlQ2VsbCBjbGFzc05hbWU9XCJ0ZXh0LXJpZ2h0IGZvbnQtc2VtaWJvbGRcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAge3RyYW5zYWN0aW9uLnRvdGFsLnRvRml4ZWQoMil9XHJcbiAgICAgICAgICAgICAgICAgICAgICA8L1RhYmxlQ2VsbD5cclxuICAgICAgICAgICAgICAgICAgICAgIDxUYWJsZUNlbGwgY2xhc3NOYW1lPVwidGV4dC1yaWdodFwiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXgganVzdGlmeS1lbmQgZ2FwLTJcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICA8QnV0dG9uIHZhcmlhbnQ9XCJvdXRsaW5lXCIgc2l6ZT1cInNtXCIgb25DbGljaz17KCkgPT4gc2V0U2VsZWN0ZWRUcmFuc2FjdGlvbih0cmFuc2FjdGlvbil9PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPEZpbGVUZXh0IGNsYXNzTmFtZT1cImgtNCB3LTRcIiAvPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgIDwvQnV0dG9uPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgIHt0cmFuc2FjdGlvbi5raW5kID09PSBcInNhbGVcIiAmJiB0cmFuc2FjdGlvbi5zYWxlICYmIChcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxCdXR0b24gdmFyaWFudD1cImRlZmF1bHRcIiBzaXplPVwic21cIiBvbkNsaWNrPXsoKSA9PiBwcmludEludm9pY2UodHJhbnNhY3Rpb24uc2FsZSEpfT5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPFByaW50ZXIgY2xhc3NOYW1lPVwiaC00IHctNFwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L0J1dHRvbj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICApfVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxCdXR0b25cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhcmlhbnQ9XCJkZXN0cnVjdGl2ZVwiXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICBzaXplPVwic21cIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gaGFuZGxlRGVsZXRlVHJhbnNhY3Rpb24odHJhbnNhY3Rpb24pfVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgID5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxUcmFzaDIgY2xhc3NOYW1lPVwiaC00IHctNFwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgPC9CdXR0b24+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgPC9UYWJsZUNlbGw+XHJcbiAgICAgICAgICAgICAgICAgICAgPC9UYWJsZVJvdz5cclxuICAgICAgICAgICAgICAgICAgKSlcclxuICAgICAgICAgICAgICAgICl9XHJcbiAgICAgICAgICAgICAgPC9UYWJsZUJvZHk+XHJcbiAgICAgICAgICAgIDwvVGFibGU+XHJcbiAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8L0NhcmRDb250ZW50PlxyXG4gICAgICA8L0NhcmQ+XHJcblxyXG4gIDxEaWFsb2cgb3Blbj17ISFzZWxlY3RlZFRyYW5zYWN0aW9ufSBvbk9wZW5DaGFuZ2U9eygpID0+IHNldFNlbGVjdGVkVHJhbnNhY3Rpb24obnVsbCl9PlxyXG4gICAgPERpYWxvZ0NvbnRlbnQgY2xhc3NOYW1lPVwibWF4LXctM3hsIG1heC1oLVs4MHZoXSBvdmVyZmxvdy15LWF1dG9cIj5cclxuICAgICAgPERpYWxvZ0hlYWRlcj5cclxuICAgICAgICA8RGlhbG9nVGl0bGU+XHJcbiAgICAgICAgICB7c2VsZWN0ZWRUcmFuc2FjdGlvbj8ua2luZCA9PT0gXCJzYWxlXCIgPyBcIkTDqXRhaWxzIGRlIGxhIHZlbnRlXCIgOiBcIkTDqXRhaWxzIGRlIGwnYWNoYXRcIn1cclxuICAgICAgICA8L0RpYWxvZ1RpdGxlPlxyXG4gICAgICA8L0RpYWxvZ0hlYWRlcj5cclxuICAgICAge3NlbGVjdGVkVHJhbnNhY3Rpb24/LmtpbmQgPT09IFwic2FsZVwiICYmIHNlbGVjdGVkVHJhbnNhY3Rpb24uc2FsZSAmJiByZW5kZXJTYWxlRGV0YWlscyhzZWxlY3RlZFRyYW5zYWN0aW9uLnNhbGUpfVxyXG4gICAgICB7c2VsZWN0ZWRUcmFuc2FjdGlvbj8ua2luZCA9PT0gXCJwdXJjaGFzZVwiICYmXHJcbiAgICAgICAgc2VsZWN0ZWRUcmFuc2FjdGlvbi5wdXJjaGFzZSAmJlxyXG4gICAgICAgIHJlbmRlclB1cmNoYXNlRGV0YWlscyhzZWxlY3RlZFRyYW5zYWN0aW9uLnB1cmNoYXNlKX1cclxuICAgIDwvRGlhbG9nQ29udGVudD5cclxuICA8L0RpYWxvZz5cclxuICAgIDwvZGl2PlxyXG4gICk7XHJcbn07XHJcblxyXG5leHBvcnQgZGVmYXVsdCBIaXN0b3J5O1xyXG4iXSwibmFtZXMiOlsidXNlTWVtbyIsInVzZVN0YXRlIiwidXNlQXBwIiwiQnV0dG9uIiwiSW5wdXQiLCJDYXJkIiwiQ2FyZENvbnRlbnQiLCJDYXJkRGVzY3JpcHRpb24iLCJDYXJkSGVhZGVyIiwiQ2FyZFRpdGxlIiwiVGFibGUiLCJUYWJsZUJvZHkiLCJUYWJsZUNlbGwiLCJUYWJsZUhlYWQiLCJUYWJsZUhlYWRlciIsIlRhYmxlUm93IiwiQmFkZ2UiLCJTZWFyY2giLCJQcmludGVyIiwiRmlsZVRleHQiLCJUcmFzaDIiLCJmb3JtYXQiLCJmciIsIkRpYWxvZyIsIkRpYWxvZ0NvbnRlbnQiLCJEaWFsb2dIZWFkZXIiLCJEaWFsb2dUaXRsZSIsImJ1aWxkSW52b2ljZUh0bWwiLCJidWlsZERlbGl2ZXJ5Tm90ZUh0bWwiLCJpc1JlYWN0aXZlVHlwZSIsInRvYXN0IiwiZGVwb3RPcmRlciIsImZvcm1hdERpc3RyaWJ1dGlvbiIsInNhbGUiLCJpdGVtIiwicHJvZHVjdFR5cGUiLCJkaXN0cmlidXRpb24iLCJxdWFudGl0eVBlckRlcG90IiwiZGVwb3QiLCJxdWFudGl0eSIsIm1hcCIsInF0eSIsImZpbHRlciIsIkJvb2xlYW4iLCJqb2luIiwiZm9ybWF0UHVyY2hhc2VEaXN0cmlidXRpb24iLCJwZXJEZXBvdCIsImJ1aWxkVHJhbnNhY3Rpb25zIiwic2FsZXMiLCJwdXJjaGFzZXMiLCJzYWxlVHgiLCJraW5kIiwiaWQiLCJjb2RlIiwiaW52b2ljZU51bWJlciIsImRhdGUiLCJjb3VudGVycGFydCIsImNsaWVudE5hbWUiLCJ0b3RhbCIsInRvdGFsVFRDIiwicHVyY2hhc2VUeCIsInB1cmNoYXNlIiwicHVyY2hhc2VEYXRlIiwic3VwcGxpZXJOYW1lIiwic29ydCIsImEiLCJiIiwiRGF0ZSIsImdldFRpbWUiLCJidWlsZFJldmVydGVkUHJvZHVjdHMiLCJwcm9kdWN0cyIsImRlbHRhIiwiTWFwIiwiaXRlbXMiLCJmb3JFYWNoIiwicHJvZHVjdElkIiwiZW50cnkiLCJnZXQiLCJBIiwiQiIsIkMiLCJzZXQiLCJwcm9kdWN0IiwiY2hhbmdlIiwic3RvY2tBIiwic3RvY2tCIiwic3RvY2tDIiwiSGlzdG9yeSIsImNsaWVudHMiLCJzdXBwbGllcnMiLCJkZWxldGVTYWxlIiwiZGVsZXRlUHVyY2hhc2UiLCJzZWFyY2giLCJzZXRTZWFyY2giLCJzZWxlY3RlZFRyYW5zYWN0aW9uIiwic2V0U2VsZWN0ZWRUcmFuc2FjdGlvbiIsInRyYW5zYWN0aW9ucyIsImZpbHRlcmVkVHJhbnNhY3Rpb25zIiwidGVybSIsInRyaW0iLCJ0b0xvd2VyQ2FzZSIsInRyYW5zYWN0aW9uIiwiaW5jbHVkZXMiLCJwcmludEludm9pY2UiLCJjbGllbnQiLCJmaW5kIiwiYyIsImNsaWVudElkIiwicHJpbnRXaW5kb3ciLCJ3aW5kb3ciLCJvcGVuIiwiZGVsaXZlcnlOb3RlSHRtbCIsImludm9pY2VIVE1MIiwiYXBwZW5kQ29udGVudCIsImRvY3VtZW50Iiwid3JpdGUiLCJjbG9zZSIsImZvY3VzIiwic2V0VGltZW91dCIsInByaW50IiwiaGFuZGxlRGVsZXRlVHJhbnNhY3Rpb24iLCJjb25maXJtIiwicHJldiIsInN1Y2Nlc3MiLCJlcnJvciIsImNvbnNvbGUiLCJyZXZlcnRlZFByb2R1Y3RzIiwicmVuZGVyU2FsZURldGFpbHMiLCJkaXYiLCJjbGFzc05hbWUiLCJwIiwibG9jYWxlIiwiZGVzaWduYXRpb24iLCJwcm9kdWN0Q29kZSIsInJlYWN0aXZlU3RhcnREYXRlIiwicmVhY3RpdmVFbmREYXRlIiwidG9Mb2NhbGVEYXRlU3RyaW5nIiwidG9GaXhlZCIsInJlbmRlclB1cmNoYXNlRGV0YWlscyIsInN1cHBsaWVyIiwic3VwcGxpZXJJZCIsInBob25lIiwiZW1haWwiLCJub3RlcyIsImluZGV4Iiwia2V5IiwiaDEiLCJwbGFjZWhvbGRlciIsInZhbHVlIiwib25DaGFuZ2UiLCJldmVudCIsInRhcmdldCIsImxlbmd0aCIsImNvbFNwYW4iLCJ2YXJpYW50Iiwic2l6ZSIsIm9uQ2xpY2siLCJvbk9wZW5DaGFuZ2UiXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztBQUFBLFNBQVNBLE9BQU8sRUFBRUMsUUFBUSxRQUFRLFFBQVE7QUFDMUMsU0FBU0MsTUFBTSxRQUFRLHdCQUF3QjtBQUMvQyxTQUFTQyxNQUFNLFFBQVEseUJBQXlCO0FBQ2hELFNBQVNDLEtBQUssUUFBUSx3QkFBd0I7QUFDOUMsU0FBU0MsSUFBSSxFQUFFQyxXQUFXLEVBQUVDLGVBQWUsRUFBRUMsVUFBVSxFQUFFQyxTQUFTLFFBQVEsdUJBQXVCO0FBQ2pHLFNBQVNDLEtBQUssRUFBRUMsU0FBUyxFQUFFQyxTQUFTLEVBQUVDLFNBQVMsRUFBRUMsV0FBVyxFQUFFQyxRQUFRLFFBQVEsd0JBQXdCO0FBQ3RHLFNBQVNDLEtBQUssUUFBUSx3QkFBd0I7QUFDOUMsU0FBU0MsTUFBTSxFQUFFQyxPQUFPLEVBQUVDLFFBQVEsRUFBRUMsTUFBTSxRQUFRLGVBQWU7QUFDakUsU0FBU0MsTUFBTSxRQUFRLFdBQVc7QUFDbEMsU0FBU0MsRUFBRSxRQUFRLGtCQUFrQjtBQUNyQyxTQUFTQyxNQUFNLEVBQUVDLGFBQWEsRUFBRUMsWUFBWSxFQUFFQyxXQUFXLFFBQVEseUJBQXlCO0FBRTFGLFNBQVNDLGdCQUFnQixRQUFRLHNCQUFzQjtBQUN2RCxTQUFTQyxxQkFBcUIsUUFBUSw0QkFBNEI7QUFDbEUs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

@@ -17,13 +17,13 @@ if (import.meta.hot && !inWebWorker) {
   window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
 }
 
-import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c07dfe06"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
+import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=900fc094"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
 var _s = $RefreshSig$();
-import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=d49da9db"; const useMemo = __vite__cjsImport3_react["useMemo"];
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=900fc094"; const useMemo = __vite__cjsImport3_react["useMemo"];
 import { useApp } from "/src/contexts/AppContext.tsx";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "/src/components/ui/card.tsx";
 import { Button } from "/src/components/ui/button.tsx";
-import { Warehouse, Package, Users, TrendingUp } from "/node_modules/.vite/deps/lucide-react.js?v=5afb5736";
+import { Warehouse, Package, Users, TrendingUp } from "/node_modules/.vite/deps/lucide-react.js?v=900fc094";
 const depots = [
     {
         id: "A",

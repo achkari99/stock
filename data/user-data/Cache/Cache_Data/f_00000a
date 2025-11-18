@@ -17,9 +17,9 @@ if (import.meta.hot && !inWebWorker) {
   window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
 }
 
-import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c07dfe06"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
+import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=900fc094"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
 var _s = $RefreshSig$(), _s1 = $RefreshSig$();
-import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=d49da9db"; const createContext = __vite__cjsImport3_react["createContext"]; const useContext = __vite__cjsImport3_react["useContext"]; const useState = __vite__cjsImport3_react["useState"]; const useEffect = __vite__cjsImport3_react["useEffect"]; const useCallback = __vite__cjsImport3_react["useCallback"];
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=900fc094"; const createContext = __vite__cjsImport3_react["createContext"]; const useContext = __vite__cjsImport3_react["useContext"]; const useState = __vite__cjsImport3_react["useState"]; const useEffect = __vite__cjsImport3_react["useEffect"]; const useCallback = __vite__cjsImport3_react["useCallback"];
 import { defaultData, loadInitialData, addProductType as addProductTypeRequest, deleteProductType as deleteProductTypeRequest, createProduct as createProductRequest, updateProduct as updateProductRequest, deleteProduct as deleteProductRequest, createClient as createClientRequest, updateClient as updateClientRequest, deleteClient as deleteClientRequest, createSupplier as createSupplierRequest, updateSupplier as updateSupplierRequest, deleteSupplier as deleteSupplierRequest, createSale as createSaleRequest, deleteSale as deleteSaleRequest, createPurchase as createPurchaseRequest, updatePurchase as updatePurchaseRequest, deletePurchase as deletePurchaseRequest } from "/src/lib/storage.ts";
 const AppContext = /*#__PURE__*/ createContext(undefined);
 const updateCounterFromCode = (code, current)=>{

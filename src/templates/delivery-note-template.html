@@ -1,4 +1,4 @@
-<div class="page-break"></div>
+<div class="page-break" aria-hidden="true"></div>
 <section class="delivery-note">
   <style>
     * { box-sizing: border-box; }
@@ -60,10 +60,21 @@
       margin-bottom: 6px;
       font-size: 12px;
     }
+    .items-page {
+      margin-top: 12px;
+    }
+    .items-page:first-child {
+      margin-top: 0;
+    }
+    .items-page.page-break {
+      page-break-before: always;
+    }
+    .page-spacer {
+      height: 150px;
+    }
     .items-table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 12px;
       font-size: 11px;
     }
     .items-table th,
@@ -138,6 +149,7 @@
         page-break-before: always;
       }
       .section { margin-top: 16px; }
+      .items-page.page-break { page-break-before: always; }
     }
   </style>
   <div class="delivery-note-header">
@@ -164,18 +176,7 @@
     </div>
   </div>
   <div class="section">
-    <table class="items-table">
-      <thead>
-        <tr>
-          <th>Code produit</th>
-          <th>D&eacute;signation</th>
-          <th>Quantit&eacute;</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{ITEM_ROWS}}
-      </tbody>
-    </table>
+    {{ITEM_TABLE}}
   </div>
   <div class="summary section">
     <div class="signature-box">

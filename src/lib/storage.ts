@@ -948,47 +948,40 @@ class SupabaseDataSource implements DataSource {
       throw new Error("Echec de la creation de l'achat.");
     }
 
-    const typeNames = Array.from(new Set(purchase.items.map((item) => item.productType?.trim()).filter(Boolean)));
-    const { data: typeRows, error: typeError } = await supabase!
-      .from("app_product_types")
-      .select("id, name")
-      .in("name", typeNames.length > 0 ? typeNames : DEFAULT_PRODUCT_TYPES);
-
-    if (typeError) {
-      throw typeError;
-    }
-
-    const typeMap = new Map<string, string>();
-    (typeRows ?? []).forEach((row) => {
-      typeMap.set(normalize(row.name), row.id);
-    });
-
-    const itemsPayload = purchase.items.map((item) => {
-      const typeId =
-        typeMap.get(normalize(item.productType)) ??
-        typeMap.get(normalize(DEFAULT_PRODUCT_TYPES[0]));
-
-      if (!typeId) {
-        throw new Error(`Type de produit introuvable pour ${item.productType}.`);
+    const typeCache = new Map<string, string>();
+    const ensureTypeId = async (typeName: ProductType) => {
+      const key = normalize(typeName);
+      const cached = typeCache.get(key);
+      if (cached) {
+        return cached;
       }
+      const row = await this.resolveProductTypeId(typeName);
+      typeCache.set(key, row.id);
+      return row.id;
+    };
 
-      const quantityPerDepot = item.quantityPerDepot ?? undefined;
-      return {
-        purchase_id: purchaseRow.id,
-        product_id: item.productId || null,
-        product_code: item.productCode,
-        designation: item.designation,
-        product_type_id: typeId,
-        quantity: item.quantity,
-        unit_price: item.unitPrice,
-        total: item.total,
-        quantity_depot_a: quantityPerDepot?.A ?? 0,
-        quantity_depot_b: quantityPerDepot?.B ?? 0,
-        quantity_depot_c: quantityPerDepot?.C ?? 0,
-        reactive_start_date: item.reactiveStartDate ?? null,
-        reactive_end_date: item.reactiveEndDate ?? null,
-      };
-    });
+    const itemsPayload = await Promise.all(
+      purchase.items.map(async (item) => {
+        const typeLabel = (item.productType?.trim() || DEFAULT_PRODUCT_TYPES[0]) as ProductType;
+        const typeId = await ensureTypeId(typeLabel);
+        const quantityPerDepot = item.quantityPerDepot ?? undefined;
+        return {
+          purchase_id: purchaseRow.id,
+          product_id: item.productId || null,
+          product_code: item.productCode,
+          designation: item.designation,
+          product_type_id: typeId,
+          quantity: item.quantity,
+          unit_price: item.unitPrice,
+          total: item.total,
+          quantity_depot_a: quantityPerDepot?.A ?? 0,
+          quantity_depot_b: quantityPerDepot?.B ?? 0,
+          quantity_depot_c: quantityPerDepot?.C ?? 0,
+          reactive_start_date: item.reactiveStartDate ?? null,
+          reactive_end_date: item.reactiveEndDate ?? null,
+        };
+      }),
+    );
 
     const { data: insertedItems, error: insertItemsError } = await supabase!
       .from("app_purchase_items")
@@ -1026,7 +1019,7 @@ class SupabaseDataSource implements DataSource {
         productId: row.product_id ?? "",
         productCode: row.product_code ?? "",
         designation: row.designation ?? "",
-        productType: sourceItem?.productType ?? typeNameById.get(row.product_type_id) ?? DEFAULT_PRODUCT_TYPES[0],
+        productType: sourceItem?.productType ?? DEFAULT_PRODUCT_TYPES[0],
         quantity: Number(row.quantity ?? 0),
         unitPrice: Number(row.unit_price ?? 0),
         total: Number(row.total ?? 0),
@@ -1075,49 +1068,40 @@ class SupabaseDataSource implements DataSource {
       throw deleteItemsError;
     }
 
-    const typeNames = Array.from(new Set(purchase.items.map((item) => item.productType?.trim()).filter(Boolean)));
-    const { data: typeRows, error: typeError } = await supabase!
-      .from("app_product_types")
-      .select("id, name")
-      .in("name", typeNames.length > 0 ? typeNames : DEFAULT_PRODUCT_TYPES);
-
-    if (typeError) {
-      throw typeError;
-    }
-
-    const typeMap = new Map<string, string>();
-    const typeNameById = new Map<string, string>();
-    (typeRows ?? []).forEach((row) => {
-      typeMap.set(normalize(row.name), row.id);
-      typeNameById.set(row.id, row.name);
-    });
-
-    const itemsPayload = purchase.items.map((item) => {
-      const typeId =
-        typeMap.get(normalize(item.productType)) ??
-        typeMap.get(normalize(DEFAULT_PRODUCT_TYPES[0]));
-
-      if (!typeId) {
-        throw new Error(`Type de produit introuvable pour ${item.productType}.`);
+    const typeCache = new Map<string, string>();
+    const ensureTypeId = async (typeName: ProductType) => {
+      const key = normalize(typeName);
+      const cached = typeCache.get(key);
+      if (cached) {
+        return cached;
       }
+      const row = await this.resolveProductTypeId(typeName);
+      typeCache.set(key, row.id);
+      return row.id;
+    };
 
-      const quantityPerDepot = item.quantityPerDepot ?? undefined;
-      return {
-        purchase_id: purchase.id,
-        product_id: item.productId || null,
-        product_code: item.productCode,
-        designation: item.designation,
-        product_type_id: typeId,
-        quantity: item.quantity,
-        unit_price: item.unitPrice,
-        total: item.total,
-        quantity_depot_a: quantityPerDepot?.A ?? 0,
-        quantity_depot_b: quantityPerDepot?.B ?? 0,
-        quantity_depot_c: quantityPerDepot?.C ?? 0,
-        reactive_start_date: item.reactiveStartDate ?? null,
-        reactive_end_date: item.reactiveEndDate ?? null,
-      };
-    });
+    const itemsPayload = await Promise.all(
+      purchase.items.map(async (item) => {
+        const typeLabel = (item.productType?.trim() || DEFAULT_PRODUCT_TYPES[0]) as ProductType;
+        const typeId = await ensureTypeId(typeLabel);
+        const quantityPerDepot = item.quantityPerDepot ?? undefined;
+        return {
+          purchase_id: purchase.id,
+          product_id: item.productId || null,
+          product_code: item.productCode,
+          designation: item.designation,
+          product_type_id: typeId,
+          quantity: item.quantity,
+          unit_price: item.unitPrice,
+          total: item.total,
+          quantity_depot_a: quantityPerDepot?.A ?? 0,
+          quantity_depot_b: quantityPerDepot?.B ?? 0,
+          quantity_depot_c: quantityPerDepot?.C ?? 0,
+          reactive_start_date: item.reactiveStartDate ?? null,
+          reactive_end_date: item.reactiveEndDate ?? null,
+        };
+      }),
+    );
 
     const { data: insertedItems, error: insertItemsError } = await supabase!
       .from("app_purchase_items")
@@ -1155,7 +1139,7 @@ class SupabaseDataSource implements DataSource {
         productId: row.product_id ?? "",
         productCode: row.product_code ?? "",
         designation: row.designation ?? "",
-        productType: sourceItem?.productType ?? typeNameById.get(row.product_type_id) ?? DEFAULT_PRODUCT_TYPES[0],
+        productType: sourceItem?.productType ?? DEFAULT_PRODUCT_TYPES[0],
         quantity: Number(row.quantity ?? 0),
         unitPrice: Number(row.unit_price ?? 0),
         total: Number(row.total ?? 0),

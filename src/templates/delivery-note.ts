@@ -31,6 +31,8 @@ const formatNumber = (value: number) => replaceNarrowSpaces(amountFormatter.form
 
 const formatQuantity = (value: number) => (Number.isInteger(value) ? `${value}` : formatNumber(value));
 
+const ITEMS_PER_PAGE = 13;
+
 const resolveAssetUrl = (assetPath: string) => {
   if (/^(data:|https?:|file:)/i.test(assetPath)) {
     return assetPath;
@@ -58,16 +60,8 @@ const formatReactivePeriod = (item: SaleItem) => {
 
 const formatDeliveryNumber = (invoiceNumber: string) => `BL-${formatInvoiceNumberDisplay(invoiceNumber)}`;
 
-const buildItemRows = (sale: Sale) => {
-  if (sale.items.length === 0) {
-    return `
-      <tr>
-        <td colspan="3" class="cell-empty">Aucun article ajoute a ce bon de livraison.</td>
-      </tr>
-    `.trim();
-  }
-
-  return sale.items
+const buildItemRows = (items: SaleItem[]) =>
+  items
     .map((item) => {
       const reference = item.productCode ? escapeHtml(item.productCode) : "-";
       const quantity = isReactiveType(item.productType) ? "-" : formatQuantity(item.quantity);
@@ -92,6 +86,58 @@ const buildItemRows = (sale: Sale) => {
       `;
     })
     .join("");
+
+const buildItemsTable = (sale: Sale) => {
+  const tableHead = `
+    <thead>
+      <tr>
+        <th>Code produit</th>
+        <th>D&eacute;signation</th>
+        <th>Quantit&eacute;</th>
+      </tr>
+    </thead>
+  `;
+
+  if (sale.items.length === 0) {
+    return `
+      <div class="items-page">
+        <table class="items-table">
+          ${tableHead}
+          <tbody>
+            <tr>
+              <td colspan="3" class="cell-empty">Aucun article ajoute a ce bon de livraison.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `.trim();
+  }
+
+  const chunks: SaleItem[][] = [];
+  for (let start = 0; start < sale.items.length; start += ITEMS_PER_PAGE) {
+    chunks.push(sale.items.slice(start, start + ITEMS_PER_PAGE));
+  }
+
+  return chunks
+    .map((chunk, index) => {
+      const needsPageBreak = index > 0;
+      const spacer = needsPageBreak ? '<div class="page-spacer" aria-hidden="true"></div>' : "";
+      const pageClass = needsPageBreak ? "items-page page-break" : "items-page";
+
+      return `
+        <div class="${pageClass}">
+          ${spacer}
+          <table class="items-table">
+            ${tableHead}
+            <tbody>
+              ${buildItemRows(chunk)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    })
+    .join("")
+    .trim();
 };
 
 export const buildDeliveryNoteHtml = (sale: Sale, client: Client) => {
@@ -106,9 +152,8 @@ export const buildDeliveryNoteHtml = (sale: Sale, client: Client) => {
     "{{CLIENT_CODE}}": escapeHtml(resolvedClientCode || client.ice || client.id || sale.clientId),
     "{{CLIENT_NAME}}": escapeHtml(client.name),
     "{{CLIENT_ADDRESS}}": escapeHtml(client.address || "Adresse non communiquee"),
-    "{{CLIENT_ICE}}": escapeHtml(client.ice || "Non communique"),
     "{{CLIENT_PHONE}}": escapeHtml(client.phone || "Non communique"),
-    "{{ITEM_ROWS}}": buildItemRows(sale),
+    "{{ITEM_TABLE}}": buildItemsTable(sale),
   };
 
   let html = rawTemplate;
