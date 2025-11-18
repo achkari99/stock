@@ -3,18 +3,18 @@ import {
   browser_default,
   browser_exports,
   init_browser
-} from "/node_modules/.vite/deps/chunk-5H4R2CZR.js?v=cf1f6935";
+} from "/node_modules/.vite/deps/chunk-5H4R2CZR.js?v=cec758e8";
 import {
   __awaiter,
   __rest,
   init_tslib_es6,
   tslib_es6_exports
-} from "/node_modules/.vite/deps/chunk-V6VHMQ7B.js?v=cf1f6935";
+} from "/node_modules/.vite/deps/chunk-V6VHMQ7B.js?v=cec758e8";
 import {
   __commonJS,
   __toCommonJS,
   __toESM
-} from "/node_modules/.vite/deps/chunk-V4OQ3NZ2.js?v=cf1f6935";
+} from "/node_modules/.vite/deps/chunk-V4OQ3NZ2.js?v=cec758e8";
 
 // node_modules/@supabase/postgrest-js/dist/cjs/PostgrestError.js
 var require_PostgrestError = __commonJS({
@@ -1214,7 +1214,7 @@ var resolveFetch = (customFetch) => {
   if (customFetch) {
     _fetch = customFetch;
   } else if (typeof fetch === "undefined") {
-    _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cf1f6935").then(({ default: fetch2 }) => fetch2(...args));
+    _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cec758e8").then(({ default: fetch2 }) => fetch2(...args));
   } else {
     _fetch = fetch;
   }
@@ -2668,7 +2668,7 @@ var RealtimeClient = class {
       if (customFetch) {
         _fetch = customFetch;
       } else if (typeof fetch === "undefined") {
-        _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cf1f6935").then(({ default: fetch2 }) => fetch2(...args)).catch((error) => {
+        _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cec758e8").then(({ default: fetch2 }) => fetch2(...args)).catch((error) => {
           throw new Error(`Failed to load @supabase/node-fetch: ${error.message}. This is required for HTTP requests in Node.js environments without native fetch.`);
         });
       } else {
@@ -3300,7 +3300,7 @@ var resolveFetch2 = (customFetch) => {
   if (customFetch) {
     _fetch = customFetch;
   } else if (typeof fetch === "undefined") {
-    _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cf1f6935").then(({ default: fetch2 }) => fetch2(...args));
+    _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cec758e8").then(({ default: fetch2 }) => fetch2(...args));
   } else {
     _fetch = fetch;
   }
@@ -3308,7 +3308,7 @@ var resolveFetch2 = (customFetch) => {
 };
 var resolveResponse = () => __awaiter(void 0, void 0, void 0, function* () {
   if (typeof Response === "undefined") {
-    return (yield import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cf1f6935")).Response;
+    return (yield import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cec758e8")).Response;
   }
   return Response;
 });
@@ -4474,7 +4474,7 @@ var resolveFetch3 = (customFetch) => {
   if (customFetch) {
     _fetch = customFetch;
   } else if (typeof fetch === "undefined") {
-    _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cf1f6935").then(({ default: fetch2 }) => fetch2(...args));
+    _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cec758e8").then(({ default: fetch2 }) => fetch2(...args));
   } else {
     _fetch = fetch;
   }
@@ -6064,7 +6064,7 @@ var resolveFetch5 = (customFetch) => {
   if (customFetch) {
     _fetch = customFetch;
   } else if (typeof fetch === "undefined") {
-    _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cf1f6935").then(({ default: fetch2 }) => fetch2(...args));
+    _fetch = (...args) => import("/node_modules/.vite/deps/browser-EMB7CRMN.js?v=cec758e8").then(({ default: fetch2 }) => fetch2(...args));
   } else {
     _fetch = fetch;
   }

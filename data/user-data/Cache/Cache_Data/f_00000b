@@ -13,17 +13,17 @@ if (import.meta.hot && !inWebWorker) {
 
   prevRefreshReg = window.$RefreshReg$;
   prevRefreshSig = window.$RefreshSig$;
-  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx");
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx");
   window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
 }
 
-import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=cf1f6935"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
+import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c07dfe06"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
 var _s = $RefreshSig$();
-import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=cf1f6935"; const useMemo = __vite__cjsImport3_react["useMemo"];
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=d49da9db"; const useMemo = __vite__cjsImport3_react["useMemo"];
 import { useApp } from "/src/contexts/AppContext.tsx";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "/src/components/ui/card.tsx";
 import { Button } from "/src/components/ui/button.tsx";
-import { Warehouse, Package, Users, TrendingUp } from "/node_modules/.vite/deps/lucide-react.js?v=cf1f6935";
+import { Warehouse, Package, Users, TrendingUp } from "/node_modules/.vite/deps/lucide-react.js?v=5afb5736";
 const depots = [
     {
         id: "A",
@@ -138,7 +138,7 @@ const Dashboard = ()=>{
                         className: "text-3xl font-bold text-foreground",
                         children: "Tableau de bord"
                     }, void 0, false, {
-                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                         lineNumber: 157,
                         columnNumber: 9
                     }, this),
@@ -146,13 +146,13 @@ const Dashboard = ()=>{
                         className: "text-muted-foreground",
                         children: "Selectionnez un depot pour commencer"
                     }, void 0, false, {
-                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                         lineNumber: 158,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
-                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                 lineNumber: 156,
                 columnNumber: 7
             }, this),
@@ -167,20 +167,20 @@ const Dashboard = ()=>{
                                         className: "text-sm font-medium",
                                         children: stat.title
                                     }, void 0, false, {
-                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                         lineNumber: 167,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ _jsxDEV(stat.icon, {
                                         className: `h-4 w-4 ${stat.color}`
                                     }, void 0, false, {
-                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                         lineNumber: 170,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                 lineNumber: 166,
                                 columnNumber: 13
                             }, this),
@@ -189,23 +189,23 @@ const Dashboard = ()=>{
                                     className: "text-2xl font-bold",
                                     children: stat.value
                                 }, void 0, false, {
-                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                     lineNumber: 173,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                 lineNumber: 172,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, stat.title, true, {
-                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                         lineNumber: 165,
                         columnNumber: 11
                     }, this))
             }, void 0, false, {
-                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                 lineNumber: 163,
                 columnNumber: 7
             }, this),
@@ -216,20 +216,20 @@ const Dashboard = ()=>{
                             /*#__PURE__*/ _jsxDEV(CardTitle, {
                                 children: "Selection du depot"
                             }, void 0, false, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                 lineNumber: 181,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ _jsxDEV(CardDescription, {
                                 children: "Choisissez le depot avec lequel vous souhaitez travailler"
                             }, void 0, false, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                 lineNumber: 182,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
-                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                         lineNumber: 180,
                         columnNumber: 9
                     }, this),
@@ -245,7 +245,7 @@ const Dashboard = ()=>{
                                         /*#__PURE__*/ _jsxDEV(Warehouse, {
                                             className: "h-8 w-8"
                                         }, void 0, false, {
-                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                             lineNumber: 196,
                                             columnNumber: 17
                                         }, this),
@@ -253,7 +253,7 @@ const Dashboard = ()=>{
                                             className: "text-lg font-semibold",
                                             children: depot.name
                                         }, void 0, false, {
-                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                             lineNumber: 197,
                                             columnNumber: 17
                                         }, this),
@@ -261,29 +261,29 @@ const Dashboard = ()=>{
                                             className: "text-xs",
                                             children: "(Selectionne)"
                                         }, void 0, false, {
-                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                             lineNumber: 199,
                                             columnNumber: 19
                                         }, this)
                                     ]
                                 }, depot.id, true, {
-                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                    fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                     lineNumber: 189,
                                     columnNumber: 15
                                 }, this))
                         }, void 0, false, {
-                            fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                             lineNumber: 187,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
-                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                         lineNumber: 186,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
-                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                 lineNumber: 179,
                 columnNumber: 7
             }, this),
@@ -297,7 +297,7 @@ const Dashboard = ()=>{
                                     currentDepotMeta?.name ?? currentDepot
                                 ]
                             }, void 0, true, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                 lineNumber: 209,
                                 columnNumber: 11
                             }, this),
@@ -308,13 +308,13 @@ const Dashboard = ()=>{
                                     ": stocks, ventes et produits a surveiller"
                                 ]
                             }, void 0, true, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                 lineNumber: 212,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
-                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                         lineNumber: 208,
                         columnNumber: 9
                     }, this),
@@ -331,7 +331,7 @@ const Dashboard = ()=>{
                                                 className: "text-sm text-muted-foreground",
                                                 children: "Stock disponible"
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 220,
                                                 columnNumber: 15
                                             }, this),
@@ -339,7 +339,7 @@ const Dashboard = ()=>{
                                                 className: "mt-2 text-2xl font-bold",
                                                 children: numberFormatter.format(depotStock)
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 221,
                                                 columnNumber: 15
                                             }, this),
@@ -347,13 +347,13 @@ const Dashboard = ()=>{
                                                 className: "mt-1 text-xs text-muted-foreground",
                                                 children: depotLowStock > 0 ? `${depotLowStock} produit(s) sous ${lowStockThreshold} unites` : "Stock confortable"
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 224,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
-                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                         lineNumber: 219,
                                         columnNumber: 13
                                     }, this),
@@ -364,7 +364,7 @@ const Dashboard = ()=>{
                                                 className: "text-sm text-muted-foreground",
                                                 children: "Produits actifs"
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 231,
                                                 columnNumber: 15
                                             }, this),
@@ -372,7 +372,7 @@ const Dashboard = ()=>{
                                                 className: "mt-2 text-2xl font-bold",
                                                 children: numberFormatter.format(depotProductsWithStock)
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 232,
                                                 columnNumber: 15
                                             }, this),
@@ -380,13 +380,13 @@ const Dashboard = ()=>{
                                                 className: "mt-1 text-xs text-muted-foreground",
                                                 children: products.length > 0 ? `${Math.round(depotProductsWithStock / products.length * 100)}% du catalogue` : "Aucun produit enregistre"
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 235,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
-                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                         lineNumber: 230,
                                         columnNumber: 13
                                     }, this),
@@ -397,7 +397,7 @@ const Dashboard = ()=>{
                                                 className: "text-sm text-muted-foreground",
                                                 children: "Valeur estimee"
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 244,
                                                 columnNumber: 15
                                             }, this),
@@ -405,7 +405,7 @@ const Dashboard = ()=>{
                                                 className: "mt-2 text-2xl font-bold",
                                                 children: currencyFormatter.format(depotStockValue)
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 245,
                                                 columnNumber: 15
                                             }, this),
@@ -413,13 +413,13 @@ const Dashboard = ()=>{
                                                 className: "mt-1 text-xs text-muted-foreground",
                                                 children: "Prix catalogue x quantites"
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 248,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
-                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                         lineNumber: 243,
                                         columnNumber: 13
                                     }, this),
@@ -430,7 +430,7 @@ const Dashboard = ()=>{
                                                 className: "text-sm text-muted-foreground",
                                                 children: "Ventes rattachees"
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 253,
                                                 columnNumber: 15
                                             }, this),
@@ -438,7 +438,7 @@ const Dashboard = ()=>{
                                                 className: "mt-2 text-2xl font-bold",
                                                 children: currencyFormatter.format(depotSalesAggregate.total)
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 254,
                                                 columnNumber: 15
                                             }, this),
@@ -446,19 +446,19 @@ const Dashboard = ()=>{
                                                 className: "mt-1 text-xs text-muted-foreground",
                                                 children: depotSalesAggregate.count > 0 ? `${depotSalesAggregate.count} vente(s)${depotSalesAggregate.lastSaleDate ? ` - Derniere: ${dateTimeFormatter.format(depotSalesAggregate.lastSaleDate)}` : ""}` : "Aucune vente enregistree"
                                             }, void 0, false, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 257,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
-                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                         lineNumber: 252,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                 lineNumber: 218,
                                 columnNumber: 11
                             }, this),
@@ -468,7 +468,7 @@ const Dashboard = ()=>{
                                         className: "text-sm font-medium text-muted-foreground uppercase tracking-wide",
                                         children: "Produits principaux du depot"
                                     }, void 0, false, {
-                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                         lineNumber: 272,
                                         columnNumber: 13
                                     }, this),
@@ -478,7 +478,7 @@ const Dashboard = ()=>{
                                             className: "text-sm text-muted-foreground",
                                             children: "Aucun produit pour ce depot pour le moment."
                                         }, void 0, false, {
-                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                            fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                             lineNumber: 277,
                                             columnNumber: 17
                                         }, this) : topProducts.map((product)=>/*#__PURE__*/ _jsxDEV("div", {
@@ -490,7 +490,7 @@ const Dashboard = ()=>{
                                                                 className: "text-sm font-medium",
                                                                 children: product.designation
                                                             }, void 0, false, {
-                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                                 lineNumber: 287,
                                                                 columnNumber: 23
                                                             }, this),
@@ -501,13 +501,13 @@ const Dashboard = ()=>{
                                                                     product.code
                                                                 ]
                                                             }, void 0, true, {
-                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                                 lineNumber: 290,
                                                                 columnNumber: 23
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
-                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                         lineNumber: 286,
                                                         columnNumber: 21
                                                     }, this),
@@ -521,7 +521,7 @@ const Dashboard = ()=>{
                                                                     " unites"
                                                                 ]
                                                             }, void 0, true, {
-                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                                 lineNumber: 295,
                                                                 columnNumber: 23
                                                             }, this),
@@ -533,48 +533,48 @@ const Dashboard = ()=>{
                                                                     currencyFormatter.format(product[currentKey] * product.price)
                                                                 ]
                                                             }, void 0, true, {
-                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                                 lineNumber: 298,
                                                                 columnNumber: 23
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
-                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                         lineNumber: 294,
                                                         columnNumber: 21
                                                     }, this)
                                                 ]
                                             }, product.id, true, {
-                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                                 lineNumber: 282,
                                                 columnNumber: 19
                                             }, this))
                                     }, void 0, false, {
-                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                         lineNumber: 275,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                                 lineNumber: 271,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
-                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                         lineNumber: 217,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
-                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
                 lineNumber: 207,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
-        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx",
+        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx",
         lineNumber: 155,
         columnNumber: 5
     }, this);
@@ -598,10 +598,10 @@ if (import.meta.hot && !inWebWorker) {
 
 if (import.meta.hot && !inWebWorker) {
   RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
-    RefreshRuntime.registerExportsForReactRefresh("C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx", currentExports);
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx", currentExports);
     import.meta.hot.accept((nextExports) => {
       if (!nextExports) return;
-      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/pages/Dashboard.tsx", currentExports, nextExports);
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/pages/Dashboard.tsx", currentExports, nextExports);
       if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
     });
   });

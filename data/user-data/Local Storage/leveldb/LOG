@@ -1,3 +1,2 @@
-2025/11/18-14:06:43.813 4900 Reusing MANIFEST C:\Users\simoa\OneDrive\Documents\stock\stock-zen-maroc\data\user-data\Local Storage\leveldb/MANIFEST-000001
-2025/11/18-14:06:43.815 4900 Recovering log #3
-2025/11/18-14:06:43.816 4900 Reusing old log C:\Users\simoa\OneDrive\Documents\stock\stock-zen-maroc\data\user-data\Local Storage\leveldb/000003.log 
+2025/11/18-16:52:56.393 8010 Creating DB C:\Users\simoa\OneDrive\Documents\stock_labo_client\stock-zen-maroc\data\user-data\Local Storage\leveldb since it was missing.
+2025/11/18-16:52:56.405 8010 Reusing MANIFEST C:\Users\simoa\OneDrive\Documents\stock_labo_client\stock-zen-maroc\data\user-data\Local Storage\leveldb/MANIFEST-000001

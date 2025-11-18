@@ -13,14 +13,14 @@ if (import.meta.hot && !inWebWorker) {
 
   prevRefreshReg = window.$RefreshReg$;
   prevRefreshSig = window.$RefreshSig$;
-  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx");
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx");
   window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
 }
 
-import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=cf1f6935"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
-import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=cf1f6935"; const React = ((m$2) => m$2?.__esModule ? m$2 : {	...typeof m$2 === "object" && !Array.isArray(m$2) || typeof m$2 === "function" ? m$2 : {},	default: m$2})(__vite__cjsImport3_react);
-import * as DialogPrimitive from "/node_modules/.vite/deps/@radix-ui_react-dialog.js?v=cf1f6935";
-import { X } from "/node_modules/.vite/deps/lucide-react.js?v=cf1f6935";
+import __vite__cjsImport2_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c07dfe06"; const _jsxDEV = __vite__cjsImport2_react_jsxDevRuntime["jsxDEV"];
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=d49da9db"; const React = ((m$2) => m$2?.__esModule ? m$2 : {	...typeof m$2 === "object" && !Array.isArray(m$2) || typeof m$2 === "function" ? m$2 : {},	default: m$2})(__vite__cjsImport3_react);
+import * as DialogPrimitive from "/node_modules/.vite/deps/@radix-ui_react-dialog.js?v=824f0a51";
+import { X } from "/node_modules/.vite/deps/lucide-react.js?v=5afb5736";
 import { cn } from "/src/lib/utils.ts";
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
@@ -31,7 +31,7 @@ const DialogOverlay = /*#__PURE__*/ React.forwardRef(({ className, ...props }, r
         className: cn("fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", className),
         ...props
     }, void 0, false, {
-        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
         lineNumber: 19,
         columnNumber: 3
     }, this));
@@ -40,7 +40,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 const DialogContent = /*#__PURE__*/ React.forwardRef(_c1 = ({ className, children, ...props }, ref)=>/*#__PURE__*/ _jsxDEV(DialogPortal, {
         children: [
             /*#__PURE__*/ _jsxDEV(DialogOverlay, {}, void 0, false, {
-                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
                 lineNumber: 35,
                 columnNumber: 5
             }, this),
@@ -56,7 +56,7 @@ const DialogContent = /*#__PURE__*/ React.forwardRef(_c1 = ({ className, childre
                             /*#__PURE__*/ _jsxDEV(X, {
                                 className: "h-4 w-4"
                             }, void 0, false, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
                                 lineNumber: 46,
                                 columnNumber: 9
                             }, this),
@@ -64,25 +64,25 @@ const DialogContent = /*#__PURE__*/ React.forwardRef(_c1 = ({ className, childre
                                 className: "sr-only",
                                 children: "Close"
                             }, void 0, false, {
-                                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+                                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
                                 lineNumber: 47,
                                 columnNumber: 9
                             }, this)
                         ]
                     }, void 0, true, {
-                        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+                        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
                         lineNumber: 45,
                         columnNumber: 7
                     }, this)
                 ]
             }, void 0, true, {
-                fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+                fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
                 lineNumber: 36,
                 columnNumber: 5
             }, this)
         ]
     }, void 0, true, {
-        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
         lineNumber: 34,
         columnNumber: 3
     }, this));
@@ -92,7 +92,7 @@ const DialogHeader = ({ className, ...props })=>/*#__PURE__*/ _jsxDEV("div", {
         className: cn("flex flex-col space-y-1.5 text-center sm:text-left", className),
         ...props
     }, void 0, false, {
-        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
         lineNumber: 55,
         columnNumber: 3
     }, this);
@@ -102,7 +102,7 @@ const DialogFooter = ({ className, ...props })=>/*#__PURE__*/ _jsxDEV("div", {
         className: cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className),
         ...props
     }, void 0, false, {
-        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
         lineNumber: 60,
         columnNumber: 3
     }, this);
@@ -113,7 +113,7 @@ const DialogTitle = /*#__PURE__*/ React.forwardRef(_c5 = ({ className, ...props 
         className: cn("text-lg font-semibold leading-none tracking-tight", className),
         ...props
     }, void 0, false, {
-        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
         lineNumber: 68,
         columnNumber: 3
     }, this));
@@ -124,7 +124,7 @@ const DialogDescription = /*#__PURE__*/ React.forwardRef(_c7 = ({ className, ...
         className: cn("text-sm text-muted-foreground", className),
         ...props
     }, void 0, false, {
-        fileName: "C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx",
+        fileName: "C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx",
         lineNumber: 80,
         columnNumber: 3
     }, this));
@@ -151,10 +151,10 @@ if (import.meta.hot && !inWebWorker) {
 
 if (import.meta.hot && !inWebWorker) {
   RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
-    RefreshRuntime.registerExportsForReactRefresh("C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx", currentExports);
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx", currentExports);
     import.meta.hot.accept((nextExports) => {
       if (!nextExports) return;
-      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/simoa/OneDrive/Documents/stock/stock-zen-maroc/src/components/ui/dialog.tsx", currentExports, nextExports);
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/simoa/OneDrive/Documents/stock_labo_client/stock-zen-maroc/src/components/ui/dialog.tsx", currentExports, nextExports);
       if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
     });
   });

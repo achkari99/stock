@@ -1,12 +1,12 @@
 import {
   require_jsx_runtime
-} from "/node_modules/.vite/deps/chunk-ZNJ65KJS.js?v=cf1f6935";
+} from "/node_modules/.vite/deps/chunk-ZNJ65KJS.js?v=cec758e8";
 import {
   require_react
-} from "/node_modules/.vite/deps/chunk-QJTFJ6OV.js?v=cf1f6935";
+} from "/node_modules/.vite/deps/chunk-QJTFJ6OV.js?v=cec758e8";
 import {
   __toESM
-} from "/node_modules/.vite/deps/chunk-V4OQ3NZ2.js?v=cf1f6935";
+} from "/node_modules/.vite/deps/chunk-V4OQ3NZ2.js?v=cec758e8";
 
 // node_modules/@tanstack/query-core/build/modern/subscribable.js
 var Subscribable = class {
